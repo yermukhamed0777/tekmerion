@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "kind": "tekmerion.citation",
+  "citation": {
+    "document_id": "example-water",
+    "document_hash": "06ac88b83a4501265e0f414f716e242b8a98f5df51b4fc953b55a445a31bfc00",
+    "start": 0,
+    "end": 19,
+    "quote": "Water freezes at 0°",
+    "citation_id": "example-citation"
+  }
+}

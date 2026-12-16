@@ -1,0 +1,615 @@
+{
+  "schema_version": "1.0",
+  "kind": "tekmerion.evaluation_dataset",
+  "name": "Synthetic multilingual citation benchmark",
+  "description": "Small authored multilingual fixture and benchmark. It tests implementation behavior, not real-world factual accuracy. Documents, URLs, and metadata are synthetic; .invalid URLs are never fetched.",
+  "cases": [
+    {
+      "case_id": "exact_english",
+      "category": "exact_match",
+      "expected_accept": true,
+      "expected_status": "EXACT_MATCH",
+      "document": {
+        "document_id": "synthetic-en-water",
+        "text": "Water freezes at 0°C under standard conditions.",
+        "title": "Synthetic English note",
+        "language": "en",
+        "source_id": "synthetic-synthetic-en-water",
+        "source_url": "https://example.invalid/tekmerion/synthetic-en-water",
+        "version_id": "1",
+        "created_at": null,
+        "retrieved_at": null,
+        "content_hash": "06ac88b83a4501265e0f414f716e242b8a98f5df51b4fc953b55a445a31bfc00"
+      },
+      "citation": {
+        "citation_id": "cite-en-01",
+        "document_id": "synthetic-en-water",
+        "document_hash": "06ac88b83a4501265e0f414f716e242b8a98f5df51b4fc953b55a445a31bfc00",
+        "start": 0,
+        "end": 19,
+        "quote": "Water freezes at 0°"
+      }
+    },
+    {
+      "case_id": "exact_russian",
+      "category": "exact_match",
+      "expected_accept": true,
+      "expected_status": "EXACT_MATCH",
+      "document": {
+        "document_id": "synthetic-ru-water",
+        "text": "Вода замерзает при 0 °C при стандартных условиях.",
+        "title": "Синтетическая заметка на русском языке",
+        "language": "ru",
+        "source_id": "synthetic-synthetic-ru-water",
+        "source_url": "https://example.invalid/tekmerion/synthetic-ru-water",
+        "version_id": "1",
+        "created_at": null,
+        "retrieved_at": null,
+        "content_hash": "01f18c18654001e9554efde0837c485734364a0d40309fa4a05445976a5cac56"
+      },
+      "citation": {
+        "citation_id": "cite-ru-01",
+        "document_id": "synthetic-ru-water",
+        "document_hash": "01f18c18654001e9554efde0837c485734364a0d40309fa4a05445976a5cac56",
+        "start": 0,
+        "end": 23,
+        "quote": "Вода замерзает при 0 °C"
+      }
+    },
+    {
+      "case_id": "exact_kazakh",
+      "category": "exact_match",
+      "expected_accept": true,
+      "expected_status": "EXACT_MATCH",
+      "document": {
+        "document_id": "synthetic-kk-water",
+        "text": "Су 0 °C-та қалыпты жағдайда тоңады.",
+        "title": "Синтетикалық қазақша жазба",
+        "language": "kk",
+        "source_id": "synthetic-synthetic-kk-water",
+        "source_url": "https://example.invalid/tekmerion/synthetic-kk-water",
+        "version_id": "1",
+        "created_at": null,
+        "retrieved_at": null,
+        "content_hash": "a513e756f442edc377c9c540a1b87716f0c06c4c70c5722df332bd63c16fc280"
+      },
+      "citation": {
+        "citation_id": "cite-kk-01",
+        "document_id": "synthetic-kk-water",
+        "document_hash": "a513e756f442edc377c9c540a1b87716f0c06c4c70c5722df332bd63c16fc280",
+        "start": 3,
+        "end": 27,
+        "quote": "0 °C-та қалыпты жағдайда"
+      }
+    },
+    {
+      "case_id": "exact_mixed_language_punctuation",
+      "category": "exact_match",
+      "expected_accept": true,
+      "expected_status": "EXACT_MATCH",
+      "document": {
+        "document_id": "synthetic-mixed-language",
+        "text": "The term «интерференция» (interference) appears in this mixed-language note.",
+        "title": "Synthetic mixed-language note",
+        "language": "en, ru, kk",
+        "source_id": "synthetic-synthetic-mixed-language",
+        "source_url": "https://example.invalid/tekmerion/synthetic-mixed-language",
+        "version_id": "1",
+        "created_at": null,
+        "retrieved_at": null,
+        "content_hash": "e79619efd04d03eff2c68dbd3dbf643a84e4d4deaddf398d3ab21d006e04d84d"
+      },
+      "citation": {
+        "citation_id": "cite-mixed-01",
+        "document_id": "synthetic-mixed-language",
+        "document_hash": "e79619efd04d03eff2c68dbd3dbf643a84e4d4deaddf398d3ab21d006e04d84d",
+        "start": 9,
+        "end": 39,
+        "quote": "«интерференция» (interference)"
+      }
+    },
+    {
+      "case_id": "exact_combining_marks",
+      "category": "exact_match",
+      "expected_accept": true,
+      "expected_status": "EXACT_MATCH",
+      "document": {
+        "document_id": "synthetic-nfd-combining",
+        "text": "Résumé: plain ASCII plus combining marks.",
+        "title": "Synthetic NFD combining-mark note",
+        "language": "fr",
+        "source_id": "synthetic-synthetic-nfd-combining",
+        "source_url": "https://example.invalid/tekmerion/synthetic-nfd-combining",
+        "version_id": "1",
+        "created_at": null,
+        "retrieved_at": null,
+        "content_hash": "7c2e55337b4dcd12c2d631c82c1f0ef56a5f0cddc9863f230de22c6f5210cba1"
+      },
+      "citation": {
+        "citation_id": "cite-combining-01",
+        "document_id": "synthetic-nfd-combining",
+        "document_hash": "7c2e55337b4dcd12c2d631c82c1f0ef56a5f0cddc9863f230de22c6f5210cba1",
+        "start": 0,
+        "end": 8,
+        "quote": "Résumé"
+      }
+    },
+    {
+      "case_id": "exact_repeated_quotation_last_occurrence",
+      "category": "exact_match",
+      "expected_accept": true,
+      "expected_status": "EXACT_MATCH",
+      "document": {
+        "document_id": "synthetic-en-repeated",
+        "text": "Repeat: alpha. Again: alpha.",
+        "title": "Synthetic repeated quotation note",
+        "language": "en",
+        "source_id": "synthetic-synthetic-en-repeated",
+        "source_url": "https://example.invalid/tekmerion/synthetic-en-repeated",
+        "version_id": "1",
+        "created_at": null,
+        "retrieved_at": null,
+        "content_hash": "d62ee6487fe78239661da839220327e08ac784b4047807b2cca1d70cda6463a2"
+      },
+      "citation": {
+        "citation_id": "cite-repeated-01",
+        "document_id": "synthetic-en-repeated",
+        "document_hash": "d62ee6487fe78239661da839220327e08ac784b4047807b2cca1d70cda6463a2",
+        "start": 22,
+        "end": 27,
+        "quote": "alpha"
+      }
+    },
+    {
+      "case_id": "exact_nfc_form",
+      "category": "exact_match",
+      "expected_accept": true,
+      "expected_status": "EXACT_MATCH",
+      "document": {
+        "document_id": "synthetic-nfc-form",
+        "text": "Résumé: NFC form.",
+        "title": "Synthetic NFC note",
+        "language": "fr",
+        "source_id": "synthetic-synthetic-nfc-form",
+        "source_url": "https://example.invalid/tekmerion/synthetic-nfc-form",
+        "version_id": "1",
+        "created_at": null,
+        "retrieved_at": null,
+        "content_hash": "fa1801efdd61e34bcedccc7bb17cb72c7cf795ce69da7f2a271d53f269f737b9"
+      },
+      "citation": {
+        "citation_id": "cite-nfc-01",
+        "document_id": "synthetic-nfc-form",
+        "document_hash": "fa1801efdd61e34bcedccc7bb17cb72c7cf795ce69da7f2a271d53f269f737b9",
+        "start": 0,
+        "end": 6,
+        "quote": "Résumé"
+      }
+    },
+    {
+      "case_id": "quote_wrong_case",
+      "category": "quote_mismatch",
+      "expected_accept": false,
+      "expected_status": "QUOTE_MISMATCH",
+      "document": {
+        "document_id": "synthetic-en-water",
+        "text": "Water freezes at 0°C under standard conditions.",
+        "title": "Synthetic English note",
+        "language": "en",
+        "source_id": "synthetic-synthetic-en-water",
+        "source_url": "https://example.invalid/tekmerion/synthetic-en-water",
+        "version_id": "1",
+        "created_at": null,
+        "retrieved_at": null,
+        "content_hash": "06ac88b83a4501265e0f414f716e242b8a98f5df51b4fc953b55a445a31bfc00"
+      },
+      "citation": {
+        "citation_id": "cite-quote-01",
+        "document_id": "synthetic-en-water",
+        "document_hash": "06ac88b83a4501265e0f414f716e242b8a98f5df51b4fc953b55a445a31bfc00",
+        "start": 0,
+        "end": 19,
+        "quote": "water freezes at 0°"
+      }
+    },
+    {
+      "case_id": "quote_normalization_difference",
+      "category": "quote_mismatch",
+      "expected_accept": false,
+      "expected_status": "QUOTE_MISMATCH",
+      "document": {
+        "document_id": "synthetic-nfc-form",
+        "text": "Résumé: NFC form.",
+        "title": "Synthetic NFC note",
+        "language": "fr",
+        "source_id": "synthetic-synthetic-nfc-form",
+        "source_url": "https://example.invalid/tekmerion/synthetic-nfc-form",
+        "version_id": "1",
+        "created_at": null,
+        "retrieved_at": null,
+        "content_hash": "fa1801efdd61e34bcedccc7bb17cb72c7cf795ce69da7f2a271d53f269f737b9"
+      },
+      "citation": {
+        "citation_id": "cite-quote-02",
+        "document_id": "synthetic-nfc-form",
+        "document_hash": "fa1801efdd61e34bcedccc7bb17cb72c7cf795ce69da7f2a271d53f269f737b9",
+        "start": 0,
+        "end": 6,
+        "quote": "Résumé"
+      }
+    },
+    {
+      "case_id": "span_negative_start",
+      "category": "invalid_span",
+      "expected_accept": false,
+      "expected_status": "INVALID_SPAN",
+      "document": {
+        "document_id": "synthetic-en-water",
+        "text": "Water freezes at 0°C under standard conditions.",
+        "title": "Synthetic English note",
+        "language": "en",
+        "source_id": "synthetic-synthetic-en-water",
+        "source_url": "https://example.invalid/tekmerion/synthetic-en-water",
+        "version_id": "1",
+        "created_at": null,
+        "retrieved_at": null,
+        "content_hash": "06ac88b83a4501265e0f414f716e242b8a98f5df51b4fc953b55a445a31bfc00"
+      },
+      "citation": {
+        "citation_id": "cite-span-01",
+        "document_id": "synthetic-en-water",
+        "document_hash": "06ac88b83a4501265e0f414f716e242b8a98f5df51b4fc953b55a445a31bfc00",
+        "start": -1,
+        "end": 5,
+        "quote": "Water"
+      }
+    },
+    {
+      "case_id": "span_reversed",
+      "category": "invalid_span",
+      "expected_accept": false,
+      "expected_status": "INVALID_SPAN",
+      "document": {
+        "document_id": "synthetic-en-water",
+        "text": "Water freezes at 0°C under standard conditions.",
+        "title": "Synthetic English note",
+        "language": "en",
+        "source_id": "synthetic-synthetic-en-water",
+        "source_url": "https://example.invalid/tekmerion/synthetic-en-water",
+        "version_id": "1",
+        "created_at": null,
+        "retrieved_at": null,
+        "content_hash": "06ac88b83a4501265e0f414f716e242b8a98f5df51b4fc953b55a445a31bfc00"
+      },
+      "citation": {
+        "citation_id": "cite-span-02",
+        "document_id": "synthetic-en-water",
+        "document_hash": "06ac88b83a4501265e0f414f716e242b8a98f5df51b4fc953b55a445a31bfc00",
+        "start": 10,
+        "end": 5,
+        "quote": "Water"
+      }
+    },
+    {
+      "case_id": "span_out_of_range",
+      "category": "invalid_span",
+      "expected_accept": false,
+      "expected_status": "INVALID_SPAN",
+      "document": {
+        "document_id": "synthetic-en-water",
+        "text": "Water freezes at 0°C under standard conditions.",
+        "title": "Synthetic English note",
+        "language": "en",
+        "source_id": "synthetic-synthetic-en-water",
+        "source_url": "https://example.invalid/tekmerion/synthetic-en-water",
+        "version_id": "1",
+        "created_at": null,
+        "retrieved_at": null,
+        "content_hash": "06ac88b83a4501265e0f414f716e242b8a98f5df51b4fc953b55a445a31bfc00"
+      },
+      "citation": {
+        "citation_id": "cite-span-03",
+        "document_id": "synthetic-en-water",
+        "document_hash": "06ac88b83a4501265e0f414f716e242b8a98f5df51b4fc953b55a445a31bfc00",
+        "start": 0,
+        "end": 1000,
+        "quote": "Water"
+      }
+    },
+    {
+      "case_id": "span_zero_length",
+      "category": "invalid_span",
+      "expected_accept": false,
+      "expected_status": "INVALID_SPAN",
+      "document": {
+        "document_id": "synthetic-en-water",
+        "text": "Water freezes at 0°C under standard conditions.",
+        "title": "Synthetic English note",
+        "language": "en",
+        "source_id": "synthetic-synthetic-en-water",
+        "source_url": "https://example.invalid/tekmerion/synthetic-en-water",
+        "version_id": "1",
+        "created_at": null,
+        "retrieved_at": null,
+        "content_hash": "06ac88b83a4501265e0f414f716e242b8a98f5df51b4fc953b55a445a31bfc00"
+      },
+      "citation": {
+        "citation_id": "cite-span-04",
+        "document_id": "synthetic-en-water",
+        "document_hash": "06ac88b83a4501265e0f414f716e242b8a98f5df51b4fc953b55a445a31bfc00",
+        "start": 5,
+        "end": 5,
+        "quote": "x"
+      }
+    },
+    {
+      "case_id": "span_negative_end",
+      "category": "invalid_span",
+      "expected_accept": false,
+      "expected_status": "INVALID_SPAN",
+      "document": {
+        "document_id": "synthetic-en-water",
+        "text": "Water freezes at 0°C under standard conditions.",
+        "title": "Synthetic English note",
+        "language": "en",
+        "source_id": "synthetic-synthetic-en-water",
+        "source_url": "https://example.invalid/tekmerion/synthetic-en-water",
+        "version_id": "1",
+        "created_at": null,
+        "retrieved_at": null,
+        "content_hash": "06ac88b83a4501265e0f414f716e242b8a98f5df51b4fc953b55a445a31bfc00"
+      },
+      "citation": {
+        "citation_id": "cite-span-05",
+        "document_id": "synthetic-en-water",
+        "document_hash": "06ac88b83a4501265e0f414f716e242b8a98f5df51b4fc953b55a445a31bfc00",
+        "start": 0,
+        "end": -1,
+        "quote": "Water"
+      }
+    },
+    {
+      "case_id": "version_old_hash",
+      "category": "version_mismatch",
+      "expected_accept": false,
+      "expected_status": "VERSION_MISMATCH",
+      "document": {
+        "document_id": "synthetic-en-water",
+        "text": "Water freezes at 0°C under standard conditions.",
+        "title": "Synthetic English note",
+        "language": "en",
+        "source_id": "synthetic-synthetic-en-water",
+        "source_url": "https://example.invalid/tekmerion/synthetic-en-water",
+        "version_id": "1",
+        "created_at": null,
+        "retrieved_at": null,
+        "content_hash": "06ac88b83a4501265e0f414f716e242b8a98f5df51b4fc953b55a445a31bfc00"
+      },
+      "citation": {
+        "citation_id": "cite-version-01",
+        "document_id": "synthetic-en-water",
+        "document_hash": "ee9a865e35a8c215adaca422198259be3e5916af17dd1f8c1b9bd51f68e7de36",
+        "start": 0,
+        "end": 5,
+        "quote": "Water"
+      }
+    },
+    {
+      "case_id": "version_label",
+      "category": "version_mismatch",
+      "expected_accept": false,
+      "expected_status": "VERSION_MISMATCH",
+      "document": {
+        "document_id": "synthetic-en-water",
+        "text": "Water freezes at 0°C under standard conditions.",
+        "title": "Synthetic English note",
+        "language": "en",
+        "source_id": "synthetic-synthetic-en-water",
+        "source_url": "https://example.invalid/tekmerion/synthetic-en-water",
+        "version_id": "1",
+        "created_at": null,
+        "retrieved_at": null,
+        "content_hash": "06ac88b83a4501265e0f414f716e242b8a98f5df51b4fc953b55a445a31bfc00"
+      },
+      "citation": {
+        "citation_id": "cite-version-02",
+        "document_id": "synthetic-en-water",
+        "document_hash": "06ac88b83a4501265e0f414f716e242b8a98f5df51b4fc953b55a445a31bfc00",
+        "start": 0,
+        "end": 5,
+        "quote": "Water",
+        "document_version": "0"
+      }
+    },
+    {
+      "case_id": "document_not_supplied",
+      "category": "document_not_found",
+      "expected_accept": false,
+      "expected_status": "DOCUMENT_NOT_FOUND",
+      "document": null,
+      "citation": {
+        "citation_id": "cite-missing-doc-01",
+        "document_id": "synthetic-en-water",
+        "document_hash": "06ac88b83a4501265e0f414f716e242b8a98f5df51b4fc953b55a445a31bfc00",
+        "start": 0,
+        "end": 5,
+        "quote": "Water"
+      }
+    },
+    {
+      "case_id": "document_id_mismatch",
+      "category": "document_not_found",
+      "expected_accept": false,
+      "expected_status": "DOCUMENT_NOT_FOUND",
+      "document": {
+        "document_id": "synthetic-ru-water",
+        "text": "Вода замерзает при 0 °C при стандартных условиях.",
+        "title": "Синтетическая заметка на русском языке",
+        "language": "ru",
+        "source_id": "synthetic-synthetic-ru-water",
+        "source_url": "https://example.invalid/tekmerion/synthetic-ru-water",
+        "version_id": "1",
+        "created_at": null,
+        "retrieved_at": null,
+        "content_hash": "01f18c18654001e9554efde0837c485734364a0d40309fa4a05445976a5cac56"
+      },
+      "citation": {
+        "citation_id": "cite-missing-doc-02",
+        "document_id": "synthetic-en-water",
+        "document_hash": "06ac88b83a4501265e0f414f716e242b8a98f5df51b4fc953b55a445a31bfc00",
+        "start": 0,
+        "end": 5,
+        "quote": "Water"
+      }
+    },
+    {
+      "case_id": "malformed_missing_quote",
+      "category": "malformed_citation",
+      "expected_accept": false,
+      "expected_status": "MALFORMED_CITATION",
+      "document": {
+        "document_id": "synthetic-en-water",
+        "text": "Water freezes at 0°C under standard conditions.",
+        "title": "Synthetic English note",
+        "language": "en",
+        "source_id": "synthetic-synthetic-en-water",
+        "source_url": "https://example.invalid/tekmerion/synthetic-en-water",
+        "version_id": "1",
+        "created_at": null,
+        "retrieved_at": null,
+        "content_hash": "06ac88b83a4501265e0f414f716e242b8a98f5df51b4fc953b55a445a31bfc00"
+      },
+      "citation": {
+        "citation_id": "cite-malformed-01",
+        "document_id": "synthetic-en-water",
+        "document_hash": "06ac88b83a4501265e0f414f716e242b8a98f5df51b4fc953b55a445a31bfc00",
+        "start": 0,
+        "end": 5
+      }
+    },
+    {
+      "case_id": "malformed_boolean_offset",
+      "category": "malformed_citation",
+      "expected_accept": false,
+      "expected_status": "MALFORMED_CITATION",
+      "document": {
+        "document_id": "synthetic-en-water",
+        "text": "Water freezes at 0°C under standard conditions.",
+        "title": "Synthetic English note",
+        "language": "en",
+        "source_id": "synthetic-synthetic-en-water",
+        "source_url": "https://example.invalid/tekmerion/synthetic-en-water",
+        "version_id": "1",
+        "created_at": null,
+        "retrieved_at": null,
+        "content_hash": "06ac88b83a4501265e0f414f716e242b8a98f5df51b4fc953b55a445a31bfc00"
+      },
+      "citation": {
+        "citation_id": "cite-malformed-02",
+        "document_id": "synthetic-en-water",
+        "document_hash": "06ac88b83a4501265e0f414f716e242b8a98f5df51b4fc953b55a445a31bfc00",
+        "start": true,
+        "end": 5,
+        "quote": "Water"
+      }
+    },
+    {
+      "case_id": "malformed_hash_format",
+      "category": "malformed_citation",
+      "expected_accept": false,
+      "expected_status": "MALFORMED_CITATION",
+      "document": {
+        "document_id": "synthetic-en-water",
+        "text": "Water freezes at 0°C under standard conditions.",
+        "title": "Synthetic English note",
+        "language": "en",
+        "source_id": "synthetic-synthetic-en-water",
+        "source_url": "https://example.invalid/tekmerion/synthetic-en-water",
+        "version_id": "1",
+        "created_at": null,
+        "retrieved_at": null,
+        "content_hash": "06ac88b83a4501265e0f414f716e242b8a98f5df51b4fc953b55a445a31bfc00"
+      },
+      "citation": {
+        "citation_id": "cite-malformed-03",
+        "document_id": "synthetic-en-water",
+        "document_hash": "abc",
+        "start": 0,
+        "end": 5,
+        "quote": "Water"
+      }
+    },
+    {
+      "case_id": "malformed_empty_quote",
+      "category": "malformed_citation",
+      "expected_accept": false,
+      "expected_status": "MALFORMED_CITATION",
+      "document": {
+        "document_id": "synthetic-en-water",
+        "text": "Water freezes at 0°C under standard conditions.",
+        "title": "Synthetic English note",
+        "language": "en",
+        "source_id": "synthetic-synthetic-en-water",
+        "source_url": "https://example.invalid/tekmerion/synthetic-en-water",
+        "version_id": "1",
+        "created_at": null,
+        "retrieved_at": null,
+        "content_hash": "06ac88b83a4501265e0f414f716e242b8a98f5df51b4fc953b55a445a31bfc00"
+      },
+      "citation": {
+        "citation_id": "cite-malformed-04",
+        "document_id": "synthetic-en-water",
+        "document_hash": "06ac88b83a4501265e0f414f716e242b8a98f5df51b4fc953b55a445a31bfc00",
+        "start": 0,
+        "end": 0,
+        "quote": ""
+      }
+    },
+    {
+      "case_id": "malformed_unknown_field",
+      "category": "malformed_citation",
+      "expected_accept": false,
+      "expected_status": "MALFORMED_CITATION",
+      "document": {
+        "document_id": "synthetic-en-water",
+        "text": "Water freezes at 0°C under standard conditions.",
+        "title": "Synthetic English note",
+        "language": "en",
+        "source_id": "synthetic-synthetic-en-water",
+        "source_url": "https://example.invalid/tekmerion/synthetic-en-water",
+        "version_id": "1",
+        "created_at": null,
+        "retrieved_at": null,
+        "content_hash": "06ac88b83a4501265e0f414f716e242b8a98f5df51b4fc953b55a445a31bfc00"
+      },
+      "citation": {
+        "citation_id": "cite-malformed-05",
+        "document_id": "synthetic-en-water",
+        "document_hash": "06ac88b83a4501265e0f414f716e242b8a98f5df51b4fc953b55a445a31bfc00",
+        "start": 0,
+        "end": 5,
+        "quote": "Water",
+        "unexpected": "not part of the citation format"
+      }
+    },
+    {
+      "case_id": "malformed_not_an_object",
+      "category": "malformed_citation",
+      "expected_accept": false,
+      "expected_status": "MALFORMED_CITATION",
+      "document": {
+        "document_id": "synthetic-en-water",
+        "text": "Water freezes at 0°C under standard conditions.",
+        "title": "Synthetic English note",
+        "language": "en",
+        "source_id": "synthetic-synthetic-en-water",
+        "source_url": "https://example.invalid/tekmerion/synthetic-en-water",
+        "version_id": "1",
+        "created_at": null,
+        "retrieved_at": null,
+        "content_hash": "06ac88b83a4501265e0f414f716e242b8a98f5df51b4fc953b55a445a31bfc00"
+      },
+      "citation": "not-an-object"
+    }
+  ]
+}

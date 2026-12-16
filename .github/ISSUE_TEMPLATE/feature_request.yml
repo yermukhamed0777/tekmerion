@@ -1,0 +1,44 @@
+name: Feature request
+description: Propose a scoped improvement to Tekmerion
+title: "feature: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Keep deterministic citation checks separate from semantic support.
+        Do not propose making the core depend on a paid AI provider.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What can a user not currently do, and why does it matter?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Describe inputs, outputs, statuses, policy behavior, and errors.
+    validations:
+      required: true
+  - type: textarea
+    id: boundary
+    attributes:
+      label: Semantic or security boundary
+      description: Is this deterministic infrastructure, an optional adapter, evaluation, or something else?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives or existing libraries
+      description: Could this be an optional adapter or an external tool instead?
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: The proposal does not require fabricated sources or benchmark data.
+          required: true
+        - label: The proposal preserves provider independence for the deterministic core.
+          required: true

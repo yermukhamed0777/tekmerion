@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0",
+  "kind": "tekmerion.corpus",
+  "documents": [
+    {
+      "document_id": "A",
+      "text": "aaaa",
+      "title": null,
+      "language": null,
+      "source_id": null,
+      "source_url": null,
+      "version_id": "v1",
+      "created_at": null,
+      "retrieved_at": null,
+      "content_hash": "61be55a8e2f6b4e172338bddf184d6dbee29c98853e0a0485ecee7f27b9af0b4"
+    },
+    {
+      "document_id": "A",
+      "text": "baa",
+      "title": null,
+      "language": null,
+      "source_id": null,
+      "source_url": null,
+      "version_id": "v2",
+      "created_at": null,
+      "retrieved_at": null,
+      "content_hash": "665edae6d52666d13e3573cc42f6799ca415b87312c3bd0fa37ea44e0de1fe64"
+    },
+    {
+      "document_id": "B",
+      "text": "aaaa",
+      "title": null,
+      "language": null,
+      "source_id": null,
+      "source_url": null,
+      "version_id": "v1",
+      "created_at": null,
+      "retrieved_at": null,
+      "content_hash": "61be55a8e2f6b4e172338bddf184d6dbee29c98853e0a0485ecee7f27b9af0b4"
+    }
+  ],
+  "expected_snapshot_id": "a15bf6dd17e918dfe30493278b9fc3d3c30a62fe3d233ef59c29119b77a31fd3"
+}

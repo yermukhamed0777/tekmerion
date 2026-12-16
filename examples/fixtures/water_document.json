@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "kind": "tekmerion.document",
+  "document": {
+    "document_id": "example-water",
+    "text": "Water freezes at 0°C under standard conditions.",
+    "title": "Synthetic water example",
+    "language": "en",
+    "source_id": "synthetic-example-water",
+    "source_url": "https://example.invalid/tekmerion/example-water",
+    "version_id": "1",
+    "created_at": null,
+    "retrieved_at": null,
+    "content_hash": "06ac88b83a4501265e0f414f716e242b8a98f5df51b4fc953b55a445a31bfc00"
+  }
+}
