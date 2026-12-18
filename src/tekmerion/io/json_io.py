@@ -9,6 +9,13 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import NoReturn
 
+from tekmerion.batch import (
+    CITATION_BATCH_KIND,
+    CITATION_BATCH_SCHEMA_VERSION,
+    MAX_BATCH_ITEMS,
+    CitationBatch,
+    CitationBatchItem,
+)
 from tekmerion.citations.models import Citation
 from tekmerion.citations.spans import OFFSET_CONVENTION
 from tekmerion.citations.verification import VerificationStatus
@@ -64,6 +71,8 @@ _CORPUS_REPORT_HIT_REQUIRED = (
     "status",
     "reason_code",
 )
+_CITATION_BATCH_REQUIRED = ("schema_version", "kind", "snapshot_id", "items")
+_CITATION_BATCH_ITEM_REQUIRED = ("document_ordinal", "citation")
 _CASE_REQUIRED = (
     "case_id",
     "category",
@@ -193,6 +202,71 @@ def corpus_from_payload(payload: object) -> DocumentCorpus:
     return corpus
 
 
+def corpus_to_payload(corpus: DocumentCorpus) -> dict[str, object]:
+    """Return the versioned corpus envelope with ordered payloads and snapshot."""
+    if not isinstance(corpus, DocumentCorpus):
+        raise SerializationError("corpus must be a DocumentCorpus instance.")
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "kind": CORPUS_KIND,
+        "documents": [document_to_payload(document) for document in corpus.documents],
+        "expected_snapshot_id": corpus.snapshot_id,
+    }
+
+
+def corpus_to_json(corpus: DocumentCorpus, *, indent: int | None = 2) -> str:
+    """Serialize a corpus deterministically to UTF-8 text with a trailing newline."""
+    payload = corpus_to_payload(corpus)
+    try:
+        text = (
+            json.dumps(
+                payload,
+                indent=indent,
+                ensure_ascii=False,
+                allow_nan=False,
+            )
+            + "\n"
+        )
+        text.encode("utf-8")
+        return text
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise SerializationError("Could not serialize corpus as finite UTF-8 JSON.") from exc
+
+
+def corpus_to_bytes(
+    corpus: DocumentCorpus,
+    *,
+    max_bytes: int = DEFAULT_MAX_JSON_BYTES,
+) -> bytes:
+    """Serialize a corpus to bounded UTF-8 JSON bytes."""
+    limit = _validate_max_bytes(max_bytes)
+    data = corpus_to_json(corpus).encode("utf-8")
+    if len(data) > limit:
+        raise SerializationError(
+            f"serialized corpus exceeds the configured limit of {limit} bytes."
+        )
+    return data
+
+
+def corpus_from_bytes(
+    data: object,
+    *,
+    max_bytes: int = DEFAULT_MAX_JSON_BYTES,
+) -> DocumentCorpus:
+    """Parse a corpus from bounded strict UTF-8 JSON bytes."""
+    limit = _validate_max_bytes(max_bytes)
+    if not isinstance(data, (bytes, bytearray)):
+        raise SerializationError("corpus data must be bytes.")
+    raw = bytes(data)
+    if len(raw) > limit:
+        raise SerializationError(f"JSON file exceeds the configured limit of {limit} bytes.")
+    try:
+        text = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        raise SerializationError("Could not decode JSON file as UTF-8.") from None
+    return corpus_from_payload(_strict_json_loads(text))
+
+
 def _report_int(value: object, path: str, *, minimum: int, maximum: int) -> int:
     if isinstance(value, bool) or not isinstance(value, int) or not minimum <= value <= maximum:
         raise SerializationError(f"{path}: expected an integer from {minimum} through {maximum}.")
@@ -316,6 +390,43 @@ def corpus_report_from_payload(payload: object) -> CorpusLocateReport:
         truncated=truncated,
         hits=tuple(hits),
     )
+
+
+def citation_batch_from_payload(payload: object) -> CitationBatch:
+    """Parse a strict versioned supplied-citation batch envelope."""
+    obj = _check_envelope(
+        payload,
+        expected_kind=CITATION_BATCH_KIND,
+        required=_CITATION_BATCH_REQUIRED,
+    )
+    if obj["schema_version"] != CITATION_BATCH_SCHEMA_VERSION:
+        raise SerializationError(
+            f"$.schema_version: unsupported schema version {obj['schema_version']!r}."
+        )
+    snapshot_id = _report_hash(obj["snapshot_id"], "$.snapshot_id")
+    items_value = obj["items"]
+    if not isinstance(items_value, list):
+        raise SerializationError("$.items: expected a JSON array.")
+    if not 1 <= len(items_value) <= MAX_BATCH_ITEMS:
+        raise SerializationError(f"$.items: expected between 1 and {MAX_BATCH_ITEMS} items.")
+    items: list[CitationBatchItem] = []
+    for index, item_value in enumerate(items_value):
+        path = f"$.items[{index}]"
+        item_obj = _object(item_value, path)
+        _require_keys(item_obj, path, _CITATION_BATCH_ITEM_REQUIRED)
+        ordinal = _report_int(
+            item_obj["document_ordinal"],
+            f"{path}.document_ordinal",
+            minimum=0,
+            maximum=MAX_DOCUMENTS - 1,
+        )
+        items.append(
+            CitationBatchItem(
+                document_ordinal=ordinal,
+                citation=item_obj["citation"],
+            )
+        )
+    return CitationBatch(snapshot_id=snapshot_id, items=tuple(items))
 
 
 def citation_to_payload(citation: Citation) -> dict[str, object]:
@@ -538,3 +649,12 @@ def load_corpus_report_file(
 ) -> CorpusLocateReport:
     """Load a strict bounded versioned corpus report file."""
     return corpus_report_from_payload(_read_json_file(path, max_bytes=max_bytes))
+
+
+def load_citation_batch_file(
+    path: str | Path,
+    *,
+    max_bytes: int = DEFAULT_MAX_JSON_BYTES,
+) -> CitationBatch:
+    """Load a strict bounded versioned supplied-citation batch."""
+    return citation_batch_from_payload(_read_json_file(path, max_bytes=max_bytes))

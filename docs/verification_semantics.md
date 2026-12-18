@@ -367,3 +367,112 @@ hash, span, query occurrence, and status. A replay match means only that the
 supplied inputs reproduce the recorded bounded result. It cannot establish the
 original query, authorship/authenticity, omitted hits, semantic support, or
 factual truth; identical zero-hit reports can arise from different queries.
+
+## 16. Supplied-citation batch verification
+
+`tekmerion.citation_batch` is a separate versioned envelope with a required
+exact `snapshot_id` and an ordered 1-through-1000-item list. Each item supplies
+a zero-based `document_ordinal` and an existing untrusted citation payload.
+Envelope structure, ordinal type/range, duplicate JSON keys, and batch bounds
+are validated before processing. The citation payload itself is not repaired
+or prevalidated: it is passed unchanged to the existing verifier, so malformed
+citations become ordered `MALFORMED_CITATION` results rather than invalid
+envelopes. Duplicate items are preserved.
+
+A stale snapshot ID or an ordinal outside the supplied corpus is invalid input
+and stops all item verification. For each accepted item, the document at the
+recorded ordinal is the only document supplied to `verify_citation`. The batch
+never searches for the quotation, relocates its offsets, guesses a version, or
+fills a missing hash. Status/reason precedence remains the verifier's existing
+precedence: malformed structure, document identity, content hash/version,
+span validity, then exact quotation.
+
+The result reports snapshot ID, total, counts for all existing verification
+statuses, `all_exact`, and ordered index/ordinal/status/reason rows. It contains
+no source text, quotation, identity label, metadata, path, or input value.
+Counts are deterministic status counts, not semantic support or factual truth.
+
+## 17. Local corpus import
+
+`tekmerion build-corpus` imports explicitly selected local text files into the
+existing versioned `tekmerion.corpus` input. Each entry supplies an explicit
+`document_id`, `version_id`, and local path, and only those files are read, in
+the order given. No directory recursion, glob expansion, URL fetching, PDF
+extraction, or automatic metadata inference is performed; `title`, `language`,
+`source_id`, `source_url`, `created_at`, and `retrieved_at` remain null, and
+paths never become document metadata.
+
+Entry count (1–128), duplicate `(document_id, version_id)` pairs, and UTF-8
+encodability of identities are preflighted before reading. Distinct versions and
+equal text under different identities are preserved. Each file is decoded as
+strict UTF-8 from its exact bytes: CRLF, LF, tabs, whitespace, empty text,
+combining marks, and a leading U+FEFF are preserved exactly. There is no
+universal newline conversion, trimming, Unicode normalization, or replacement.
+A leading UTF-8 BOM (`EF BB BF`) decodes to the code point `U+FEFF` at offset 0
+rather than being removed: it is part of the text and its SHA-256 content hash,
+and subsequent zero-based code-point offsets are shifted by one relative to the
+same bytes without the BOM.
+
+The aggregate source text is bounded by the existing 16 MiB UTF-8 source-text
+limit, and the serialized corpus file is independently bounded to 16 MiB
+including JSON structure and escaping overhead. Document payloads are produced
+with `document_to_payload` (computed `content_hash`) in input order and the
+envelope carries `expected_snapshot_id` equal to the recomputed corpus snapshot
+ID. The serialized bytes are reloaded through the existing strict corpus loader
+and must reproduce all texts, identities, hashes, order, and snapshot before
+anything is written. Identical inputs produce identical serialized bytes
+regardless of the input directories; changed text changes the content hash and
+snapshot. Output requires an explicit new path and exclusive creation; an
+existing path, including one of the input files, is rejected without modifying
+it, and validation failures write nothing.
+
+Inputs are opened with nonblocking flags where the platform provides them and
+the opened handle must pass a regular-file check before reading, so FIFOs and
+other special files cannot block the importer. Outputs are opened with exclusive
+creation and the opened handle must also pass a regular-file check before any
+write; existing files, special devices, and input collisions are rejected.
+
+The corpus output intentionally contains the entire original text and document
+identifiers. It is an input file, not a safe summary; `DocumentCorpus.to_dict()`
+remains the bounded metadata-only summary. Terminal output contains neither
+text nor identifiers nor paths, and import performs no semantic assessment,
+version inference, or authenticity claim.
+
+## 18. Citation offset drift between versions
+
+`check_citation_drift(corpus, citation, *, source_ordinal, target_ordinal,
+expected_snapshot_id)` requires an exact corpus snapshot and valid distinct
+ordinals selecting documents with the same document ID and distinct version
+labels. Equal text under distinct labels is valid. The citation payload is
+passed unchanged to the existing verifier against the source document before
+any target search. If source verification fails, its status and reason are
+preserved, target search is skipped, and no drift outcome is assigned.
+
+After exact source verification, only the target document is searched for the
+original literal quote using the one-code-point-overlap retrieval iterator.
+At most two target matches are consumed and each displayed match is verified
+independently. A single match at the original source bounds is `unchanged`; a
+single match elsewhere is `moved`; two matches are `ambiguous` with an explicit
+lower-bound indicator even if the old span still matches; zero matches are
+`absent`. Code points, CRLF, combining forms, and overlaps are preserved
+without normalization. Results omit text, quotes, query digests, IDs, labels,
+paths, metadata, and unexpected input values.
+
+## 19. Batch citation drift against one target revision
+
+`check_citation_drift_batch(corpus, batch, *, target_ordinal)` uses the existing
+versioned `CitationBatch` snapshot as the expected snapshot and requires the
+whole batch to preflight before any item is verified: 1–1000 items, one common
+source ordinal, a valid distinct target ordinal, matching document ID, and
+distinct source/target version labels. Mixed source ordinals are rejected for
+this command; `verify-batch` continues to accept mixed sources.
+
+Items are checked in order with unchanged citation payloads through
+`check_citation_drift`. A failed source verification preserves its exact
+status/reason, yields null drift, skips target search, and does not stop later
+valid items. Target search retains the two-match bound and overlap behavior.
+Counts for `unchanged`, `moved`, `ambiguous`, `absent`, and `source_failed`
+sum to total. Results omit raw passages, quotes, citation IDs, identity labels,
+paths, input values, and metadata. The CLI exits 0 only for all-verified
+all-unchanged audits, 1 for completed drift/source failures, and 2 for invalid
+input with empty stdout and one safe error.

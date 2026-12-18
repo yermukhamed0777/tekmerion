@@ -10,10 +10,14 @@ from pathlib import Path
 from typing import TextIO
 
 from tekmerion._version import __version__
+from tekmerion.batch import verify_citation_batch
 from tekmerion.citations.verification import CitationVerifier
+from tekmerion.corpus_import import CorpusSource, write_corpus_file
+from tekmerion.drift import check_citation_drift, check_citation_drift_batch
 from tekmerion.evaluation.runner import run_evaluation
 from tekmerion.exceptions import RetrievalValidationError, TekmerionError
 from tekmerion.io.json_io import (
+    load_citation_batch_file,
     load_citation_payload_file,
     load_corpus_file,
     load_corpus_report_file,
@@ -57,6 +61,71 @@ def _parser() -> argparse.ArgumentParser:
     )
     verify_parser.add_argument("document", metavar="DOCUMENT", help="document JSON file")
     verify_parser.add_argument("citation", metavar="CITATION", help="citation JSON file")
+
+    verify_batch_parser = commands.add_parser(
+        "verify-batch",
+        help="verify a supplied citation batch against a corpus",
+    )
+    verify_batch_parser.add_argument("corpus", metavar="CORPUS", help="corpus JSON file")
+    verify_batch_parser.add_argument(
+        "batch",
+        metavar="BATCH",
+        help="citation batch JSON file",
+    )
+
+    drift_parser = commands.add_parser(
+        "check-drift",
+        help="check whether a verified quotation keeps its offsets in another version",
+    )
+    drift_parser.add_argument(
+        "corpus",
+        metavar="CORPUS",
+        help="corpus JSON file containing both document versions",
+    )
+    drift_parser.add_argument(
+        "citation",
+        metavar="CITATION",
+        help="versioned citation JSON file",
+    )
+    drift_parser.add_argument(
+        "--source-ordinal",
+        required=True,
+        metavar="N",
+        help="zero-based corpus ordinal of the citation's source document",
+    )
+    drift_parser.add_argument(
+        "--target-ordinal",
+        required=True,
+        metavar="N",
+        help="zero-based corpus ordinal of the comparison document",
+    )
+    drift_parser.add_argument(
+        "--expected-snapshot",
+        required=True,
+        metavar="SHA256",
+        help="exact expected corpus snapshot ID",
+    )
+
+    drift_batch_parser = commands.add_parser(
+        "check-drift-batch",
+        help="check a citation batch against one explicit target revision",
+    )
+    drift_batch_parser.add_argument(
+        "corpus",
+        metavar="CORPUS",
+        help="corpus JSON file containing both document versions",
+    )
+    drift_batch_parser.add_argument(
+        "batch",
+        metavar="BATCH",
+        help="versioned citation batch JSON file",
+    )
+    drift_batch_parser.add_argument(
+        "--target-ordinal",
+        required=True,
+        metavar="N",
+        help="zero-based corpus ordinal of the comparison document",
+    )
 
     locate_parser = commands.add_parser(
         "locate",
@@ -143,6 +212,38 @@ def _parser() -> argparse.ArgumentParser:
         help="JSON file containing one query string",
     )
 
+    build_parser = commands.add_parser(
+        "build-corpus",
+        help="import explicitly listed local UTF-8 text files into a new corpus file",
+        description=(
+            "Read the listed regular local files in order and write a new versioned "
+            "tekmerion.corpus JSON file. The output contains the entire original text "
+            "and identifiers. No globs, URLs, network paths, directories, recursion, "
+            "PDF extraction, or metadata inference are used, and paths are never "
+            "stored. Text is exact strict UTF-8: newlines, whitespace, and a leading "
+            "U+FEFF code point are preserved (a UTF-8 BOM becomes text at offset 0)."
+        ),
+        epilog=(
+            "The output path must be new; existing files, including input files, are "
+            "never overwritten."
+        ),
+    )
+    build_parser.add_argument(
+        "--document",
+        dest="documents",
+        action="append",
+        nargs=3,
+        required=True,
+        metavar=("ID", "VERSION", "PATH"),
+        help="ordered document_id, version_id, and local UTF-8 text file; repeat per document",
+    )
+    build_parser.add_argument(
+        "--output",
+        required=True,
+        metavar="FILE",
+        help="new corpus JSON file to create exclusively",
+    )
+
     evaluate_parser = commands.add_parser(
         "evaluate",
         help="run a deterministic evaluation dataset",
@@ -188,6 +289,96 @@ def _run_verify(document_path: str, citation_path: str) -> int:
     payload["result"] = result.to_dict()
     _emit(payload)
     return EXIT_OK if result.is_exact_match else EXIT_VERIFICATION_FAILED
+
+
+def _run_verify_batch(corpus_path: str, batch_path: str) -> int:
+    try:
+        corpus = load_corpus_file(corpus_path)
+    except (TekmerionError, OSError, UnicodeError, ValueError, OverflowError) as exc:
+        raise RetrievalValidationError(
+            "corpus file must be a readable Tekmerion corpus JSON file."
+        ) from exc
+    try:
+        batch = load_citation_batch_file(batch_path)
+    except (TekmerionError, OSError, UnicodeError, ValueError, OverflowError) as exc:
+        raise RetrievalValidationError(
+            "citation batch file must be a readable Tekmerion citation batch JSON file."
+        ) from exc
+    result = verify_citation_batch(corpus, batch)
+    payload = _success("verify-batch")
+    payload.update(result.to_dict())
+    _emit(payload)
+    return EXIT_OK if result.all_exact else EXIT_VERIFICATION_FAILED
+
+
+def _parse_ordinal_token(token: str, name: str) -> int:
+    try:
+        return int(token, 10)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError(f"{name} must be a zero-based integer.") from exc
+
+
+def _run_check_drift(
+    corpus_path: str,
+    citation_path: str,
+    source_token: str,
+    target_token: str,
+    expected_snapshot: str,
+) -> int:
+    source_ordinal = _parse_ordinal_token(source_token, "source_ordinal")
+    target_ordinal = _parse_ordinal_token(target_token, "target_ordinal")
+    try:
+        corpus = load_corpus_file(corpus_path)
+    except (TekmerionError, OSError, UnicodeError, ValueError, OverflowError) as exc:
+        raise RetrievalValidationError(
+            "corpus file must be a readable Tekmerion corpus JSON file."
+        ) from exc
+    try:
+        citation = load_citation_payload_file(citation_path)
+    except (TekmerionError, OSError, UnicodeError, ValueError, OverflowError) as exc:
+        raise RetrievalValidationError(
+            "citation file must be a readable Tekmerion citation JSON file."
+        ) from exc
+    result = check_citation_drift(
+        corpus,
+        citation,
+        source_ordinal=source_ordinal,
+        target_ordinal=target_ordinal,
+        expected_snapshot_id=expected_snapshot,
+    )
+    payload = _success("check-drift")
+    payload.update(result.to_dict())
+    _emit(payload)
+    return EXIT_OK if result.unchanged else EXIT_VERIFICATION_FAILED
+
+
+def _run_check_drift_batch(
+    corpus_path: str,
+    batch_path: str,
+    target_token: str,
+) -> int:
+    target_ordinal = _parse_ordinal_token(target_token, "target_ordinal")
+    try:
+        corpus = load_corpus_file(corpus_path)
+    except (TekmerionError, OSError, UnicodeError, ValueError, OverflowError) as exc:
+        raise RetrievalValidationError(
+            "corpus file must be a readable Tekmerion corpus JSON file."
+        ) from exc
+    try:
+        batch = load_citation_batch_file(batch_path)
+    except (TekmerionError, OSError, UnicodeError, ValueError, OverflowError) as exc:
+        raise RetrievalValidationError(
+            "citation batch file must be a readable Tekmerion citation batch JSON file."
+        ) from exc
+    result = check_citation_drift_batch(
+        corpus,
+        batch,
+        target_ordinal=target_ordinal,
+    )
+    payload = _success("check-drift-batch")
+    payload.update(result.to_dict())
+    _emit(payload)
+    return EXIT_OK if result.all_unchanged else EXIT_VERIFICATION_FAILED
 
 
 def _run_evaluate(dataset_path: str) -> int:
@@ -337,12 +528,48 @@ def _run_replay_report(
     return EXIT_OK if replay.matched else EXIT_VERIFICATION_FAILED
 
 
+def _run_build_corpus(
+    raw_documents: Sequence[Sequence[str]],
+    output_path: str,
+) -> int:
+    sources = tuple(
+        CorpusSource(
+            document_id=entry[0],
+            version_id=entry[1],
+            path=entry[2],
+        )
+        for entry in raw_documents
+    )
+    result = write_corpus_file(sources, output_path)
+    payload = _success("build-corpus")
+    payload.update(result.to_dict())
+    payload["output_created"] = True
+    _emit(payload)
+    return EXIT_OK
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """Run the CLI and return a process exit code."""
     args = _parser().parse_args(argv)
     try:
         if args.command == "verify":
             return _run_verify(args.document, args.citation)
+        if args.command == "verify-batch":
+            return _run_verify_batch(args.corpus, args.batch)
+        if args.command == "check-drift":
+            return _run_check_drift(
+                args.corpus,
+                args.citation,
+                args.source_ordinal,
+                args.target_ordinal,
+                args.expected_snapshot,
+            )
+        if args.command == "check-drift-batch":
+            return _run_check_drift_batch(
+                args.corpus,
+                args.batch,
+                args.target_ordinal,
+            )
         if args.command == "locate":
             return _run_locate(args.document, args.query_file, args.limit)
         if args.command == "locate-corpus":
@@ -358,6 +585,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             return _run_replay_report(args.report, args.corpus, args.query_file)
         if args.command == "evaluate":
             return _run_evaluate(args.dataset)
+        if args.command == "build-corpus":
+            return _run_build_corpus(args.documents, args.output)
     except (TekmerionError, OSError, UnicodeError, ValueError, OverflowError) as exc:
         _emit(_error(getattr(args, "command", None), exc), stream=sys.stderr)
         return EXIT_INVALID_INPUT

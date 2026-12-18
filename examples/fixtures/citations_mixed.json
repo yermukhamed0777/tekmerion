@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0",
+  "kind": "tekmerion.citation_batch",
+  "snapshot_id": "a15bf6dd17e918dfe30493278b9fc3d3c30a62fe3d233ef59c29119b77a31fd3",
+  "items": [
+    {
+      "document_ordinal": 0,
+      "citation": {
+        "document_id": "A",
+        "document_hash": "61be55a8e2f6b4e172338bddf184d6dbee29c98853e0a0485ecee7f27b9af0b4",
+        "document_version": "v1",
+        "start": 0,
+        "end": 2,
+        "quote": "aa"
+      }
+    },
+    {
+      "document_ordinal": 0,
+      "citation": {
+        "document_id": "WRONG",
+        "document_hash": "61be55a8e2f6b4e172338bddf184d6dbee29c98853e0a0485ecee7f27b9af0b4",
+        "document_version": "v1",
+        "start": 0,
+        "end": 2,
+        "quote": "aa"
+      }
+    },
+    {
+      "document_ordinal": 0,
+      "citation": {
+        "document_id": "A",
+        "document_hash": "61be55a8e2f6b4e172338bddf184d6dbee29c98853e0a0485ecee7f27b9af0b4",
+        "document_version": "v2",
+        "start": 0,
+        "end": 2,
+        "quote": "aa"
+      }
+    },
+    {
+      "document_ordinal": 0,
+      "citation": {
+        "document_id": "A",
+        "document_hash": "61be55a8e2f6b4e172338bddf184d6dbee29c98853e0a0485ecee7f27b9af0b4",
+        "document_version": "v1",
+        "start": 2,
+        "end": 1,
+        "quote": "aa"
+      }
+    },
+    {
+      "document_ordinal": 0,
+      "citation": {
+        "document_id": "A",
+        "document_hash": "61be55a8e2f6b4e172338bddf184d6dbee29c98853e0a0485ecee7f27b9af0b4",
+        "document_version": "v1",
+        "start": 0,
+        "end": 2,
+        "quote": "bb"
+      }
+    },
+    {
+      "document_ordinal": 0,
+      "citation": {
+        "document_id": "A",
+        "document_hash": "61be55a8e2f6b4e172338bddf184d6dbee29c98853e0a0485ecee7f27b9af0b4",
+        "document_version": "v1",
+        "start": 0,
+        "end": 2
+      }
+    }
+  ]
+}

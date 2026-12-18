@@ -344,6 +344,29 @@ information; replay matches do not identify the original query, prove
 authorship/authenticity, recover omitted hits, or establish semantic support or
 truth. Different zero-hit queries can produce identical bytes.
 
+### 3.19 Supplied-citation batch envelope and audit privacy
+
+**Threat:** a stale batch snapshot is silently applied to changed corpus
+content, an invalid envelope is reported as a citation failure, supplied
+citations are repaired or used to search for a preferred quotation, or batch
+output leaks source text, quotations, identity labels, paths, metadata, or
+unexpected input keys.
+
+**Controls:** `tekmerion.citation_batch` requires an exact corpus snapshot ID
+before any item is verified and validates envelope structure, item count,
+ordinal types/ranges, and duplicate JSON keys before processing. The citation
+payload is preserved and passed unchanged to `verify_citation`; non-object or
+malformed citations become ordered `MALFORMED_CITATION` rows. No retrieval,
+quote relocation, version guessing, hash filling, or semantic assessment is
+performed. Results contain only snapshot, total, status counts, `all_exact`, and
+ordered index/ordinal/status/reason fields. CLI loader failures and preflight
+errors are reduced to safe messages with empty stdout.
+
+**Limit:** batch verification does not establish source authenticity, recover
+missing offsets, infer version intent, or assess semantic support/truth.
+Deterministic statuses are not factual verdicts; duplicate items are distinct
+ordered rows.
+
 ## 4. Security properties not provided in Phase 0
 
 - Source authenticity or publisher identity.
@@ -358,5 +381,109 @@ truth. Different zero-hit queries can produce identical bytes.
 
 ## 5. Reporting
 
-Use the private reporting link in [SECURITY.md](../SECURITY.md). Do not include confidential documents, API keys, or personal data in a
+When a public repository is established, configure a private vulnerability
+reporting channel and update `SECURITY.md`. Until then, do not invent an email
+address. Do not include confidential documents, API keys, or personal data in a
 report.
+
+### 3.20 Local corpus import, path handling, and output privacy
+
+**Threat:** a caller-supplied path is a directory, device, special file, glob
+expansion request, URL, or network path, causing unintended reads or network
+access; the importer recurses, fetches URLs, extracts PDFs, or infers metadata
+from paths; duplicate identity/version pairs or invalid identifiers enter a
+corpus; newline conversion, trimming, normalization, replacement, or BOM
+stripping silently changes text, offsets, or hashes; oversized files or JSON
+escaping expansion exhaust memory or disk; a late invalid entry or collision
+leaves a partial or overwritten output file; raw text, paths, identifiers,
+metadata, or raw exception values reach stdout or stderr; or the importer
+output is mistaken for a safe summary.
+
+**Controls:** `tekmerion.corpus_import` accepts only an ordered list of typed
+`(document_id, version_id, path)` entries and reads only those regular local
+files in order. Paths are validated lexically before opening: glob magic, URL/
+URI schemes, UNC/network prefixes, empty strings, and NUL characters are
+rejected; files are opened individually in binary mode and the opened handle's
+`fstat` must report a regular file before reading, so directories and special
+files such as `os.devnull` are rejected. Nonblocking open flags are used where
+the platform provides them so FIFOs and similar special files cannot block the
+call. No recursion, glob expansion, URL fetching, PDF
+extraction, or automatic metadata inference occurs, and paths are never stored
+in documents or corpus payloads. Identity and version are required explicit
+non-empty UTF-8 strings; 1–128 entries and duplicate identity/version pairs are
+preflighted before any read, while distinct versions and equal text under
+different identities remain valid. Files are read in bounded binary chunks
+against the existing aggregate 16 MiB source-text byte budget and decoded with
+strict UTF-8 without universal newline conversion, stripping, normalization, or
+replacement. A leading UTF-8 BOM decodes to U+FEFF at offset 0, is hashed, and
+is never removed. `Document`, `DocumentCorpus`, and existing snapshot framing
+compute hashes and the snapshot ID. The serialized `tekmerion.corpus` envelope
+is deterministic, includes each document payload's computed hash and the
+`expected_snapshot_id`, and must fit the independent 16 MiB serialized-file
+limit including JSON structure and escaping overhead; the check happens before
+any file is created. The serialized bytes are reloaded through the existing
+strict corpus loader and compared for texts, identities, hashes, order, and
+snapshot before writing. Output requires an explicit new local path and uses
+exclusive creation; the opened handle must also pass a regular-file check before
+writing, so existing files—including any input path—and special devices are
+never overwritten, truncated, or written. Validation failures write nothing. CLI success
+returns only a safe summary (snapshot ID, document count, text and serialized
+byte totals); CLI failures return structured errors with empty stdout and
+fixed message templates that never echo paths, identifiers, metadata, text,
+queries, or raw exception values.
+
+**Limit:** SHA-256 remains integrity metadata, not source authenticity.
+Path checks are lexical and based on the opened handle; they cannot detect
+mapped network drives or Windows reparse points referenced by a local-looking
+path, and fstat-on-open bounds but does not fully eliminate races against an
+external process swapping a file. The output corpus file intentionally contains
+the entire original text and identifiers and must be handled as untrusted
+content; `DocumentCorpus.to_dict()` remains the safe summary. No encryption,
+access control, sandboxing, or semantic assessment is provided.
+
+### 3.21 Citation drift relocation and diagnostic leakage
+
+**Threat:** a citation is silently rewritten or relocated, a source failure is
+reported as a successful comparison, a stale corpus snapshot or wrong version
+is used, more than a bounded number of target occurrences are scanned, or
+drift diagnostics reveal source text, quotations, document IDs, labels, paths,
+or other unexpected input values.
+
+**Controls:** `check_citation_drift` requires an exact corpus snapshot, valid
+distinct ordinals, matching document ID, and distinct version labels before any
+verification. The unchanged citation payload is verified against the selected
+source first; failure preserves its status/reason and skips target search.
+Only the target is searched with the original literal quote, consuming at most
+two matches, and each displayed match is independently verified. Drift is a
+separate `unchanged`/`moved`/`ambiguous`/`absent` field; two matches report an
+explicit lower-bound indicator. Results contain only snapshot, ordinals, safe
+statuses/reasons, drift indicators, and at most two verified target spans.
+Invalid input uses one safe stderr error with empty stdout.
+
+**Limit:** the result describes only the supplied source/target versions and
+literal occurrences. It does not rewrite the citation, choose a relocation
+automatically, infer missing fields, assess semantic support or factual truth,
+or expand into a general diff engine.
+
+### 3.22 Batch drift preflight, mixed-source ambiguity, and leakage
+
+**Threat:** a batch is partially verified before an invalid source/target
+selection is detected, mixed source ordinals are silently interpreted as one
+revision, a failed source is reported as an absent quote, or batch drift output
+leaks supplied citations and metadata.
+
+**Controls:** `check_citation_drift_batch` validates the exact batch snapshot,
+item count/type/ordinals, one common source ordinal, a distinct target,
+matching document ID, and distinct version labels before any source
+verification or target search. It never selects a source or target version
+automatically. Each item uses the existing single-citation drift verifier and
+unchanged payload; source failure keeps its status/reason and null drift, skips
+target search, and does not stop later items. Counts distinguish source
+failure from absent quotes. Output contains only safe ordinals, statuses,
+reasons, drift flags, and at most two verified spans. Mixed-source
+`verify-batch` behavior is unchanged and separately documented.
+
+**Limit:** this is a bounded literal comparison against one explicitly chosen
+target for a batch with one common source. It does not normalize text, replace
+quotes or offsets, infer versions, establish authenticity, or assign semantic
+support.

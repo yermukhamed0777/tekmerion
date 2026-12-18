@@ -45,6 +45,20 @@ This increment does not complete Phase 1.
 - A strict `tekmerion.corpus_report` schema with deterministic UTF-8
   serialization, exclusive `export-report`, read-only `replay-report`,
   independent hit verification, and explicit exit 0/1/2 report/replay semantics.
+- A versioned `tekmerion.citation_batch` envelope with exact snapshot gating,
+  ordered supplied-citation verification, all-status counts, safe row output,
+  and the additive `verify-batch` command with mixed/all-valid fixtures.
+- An explicit local UTF-8 text importer and `build-corpus` command that preserve
+  exact bytes, enforce corpus/JSON limits, validate regular inputs and outputs,
+  write exclusively, and keep paths/text/identifiers out of terminal summaries.
+- A typed citation offset-drift comparison and additive `check-drift` command
+  that gate on the corpus snapshot and document identity, verify the source
+  first, search only the target with the original literal quote, bound output
+  to two verified spans, and report unchanged, moved, ambiguous, or absent.
+- A typed batch drift audit and additive `check-drift-batch` command that
+  preflight one common source ordinal plus an explicit target, preserve source
+  failures separately from absent quotes, continue in input order, and report
+  safe counts/items without changing mixed-source `verify-batch` behavior.
 
 ### Fixed
 
@@ -58,10 +72,10 @@ This increment does not complete Phase 1.
 ### Scope
 
 - No general or ranked retrieval, unbounded multi-document search, vector
-  database, corpus output/export format, semantic labels, or benchmark expansion
-  is added. The query file is a single JSON string; the corpus file is an
-  input-only versioned JSON object. Search remains bounded, literal, and
-  in-memory, not a filesystem crawler.
+  database, general filesystem crawler, semantic labels, or benchmark expansion
+  is added. The query file is a single JSON string; corpus files are versioned
+  inputs produced from explicitly selected local files or existing JSON, and
+  search remains bounded, literal, and in-memory.
 
 ## [0.1.0.dev0] — 2026-12-15
 

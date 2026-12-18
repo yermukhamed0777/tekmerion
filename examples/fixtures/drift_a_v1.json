@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "kind": "tekmerion.citation",
+  "citation": {
+    "document_id": "A",
+    "document_hash": "61be55a8e2f6b4e172338bddf184d6dbee29c98853e0a0485ecee7f27b9af0b4",
+    "document_version": "v1",
+    "start": 0,
+    "end": 2,
+    "quote": "aa"
+  }
+}

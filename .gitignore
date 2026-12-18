@@ -16,6 +16,7 @@ venv/
 .ruff_cache/
 .test-tmp/
 pytest-cache-files-*/
+pytest-of-*/
 build-env-*/
 .coverage
 .coverage.*

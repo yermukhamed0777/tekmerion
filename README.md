@@ -67,6 +67,26 @@ The development extra installs pytest, coverage, Ruff, mypy, and build. The
 only locally verified interpreter for this Phase 0 foundation was Python 3.14.6;
 CI targets Python 3.10–3.14.
 
+## Fresh-checkout quick starts
+
+With the environment from Installation active, these two commands run from a
+fresh checkout after installing the package.
+
+### Verify an exact citation
+
+```powershell
+python -m tekmerion verify examples\fixtures\water_document.json examples\fixtures\water_citation.json
+```
+
+### Batch drift check
+
+```powershell
+python -m tekmerion check-drift-batch examples\fixtures\corpus.json examples\fixtures\drift_batch_unchanged.json --target-ordinal 1
+```
+
+The first returns `EXACT_MATCH`; the second reports two unchanged items and
+exits 0.
+
 ## Python quick start
 
 ```python
@@ -388,6 +408,105 @@ timestamps, but hashes, counts, and offsets can still reveal information and are
 for local use. A replay match cannot identify the original query, prove
 authorship/authenticity, recover omitted hits, or assess semantic truth; two
 different zero-hit queries can produce identical report bytes.
+
+## Supplied citation batch audit
+
+`verify-batch` audits a bounded ordered `tekmerion.citation_batch` JSON file
+against a local corpus:
+
+```powershell
+python -m tekmerion verify-batch examples/fixtures/corpus.json examples/fixtures/citations_mixed.json
+```
+
+Each batch item supplies an explicit zero-based document ordinal and an
+untrusted citation payload. The exact corpus snapshot is required before any
+item is verified; citation payloads are passed unchanged to the existing
+verifier, with no search, quote relocation, version guessing, or hash filling.
+The result reports the snapshot, total, counts for every existing verification
+status, `all_exact`, and ordered index/ordinal/status/reason rows. Exit 0 means
+all exact, exit 1 means a processed batch with failures, and exit 2 means
+invalid data/I/O with empty stdout and a safe stderr error. See
+[ADR 0011](docs/decisions/0011-supplied-citation-batch-verification.md).
+
+## Build a corpus from local UTF-8 files
+
+`build-corpus` imports explicitly listed regular local UTF-8 text files into a
+new versioned corpus file. The output contains the entire original text and
+document identifiers; paths are never stored as metadata. Existing outputs,
+including input files, are never overwritten, and validation failures write
+nothing. Newlines, whitespace, combining marks, and a leading U+FEFF are
+preserved exactly (a leading UTF-8 BOM becomes text at offset 0). The importer
+rejects directories, special files, glob expansion requests, URLs, network
+paths, duplicate identity/version pairs, invalid UTF-8, and aggregate text or
+serialized JSON over the 16 MiB limits.
+
+From `tekmerion/`, create three scratch files with no trailing newlines and
+build the example corpus:
+
+```powershell
+$py = (Resolve-Path .\.venv\Scripts\python.exe).Path
+$scratch = Join-Path ([System.IO.Path]::GetTempPath()) ("qr-corpus-" + [guid]::NewGuid().ToString("N"))
+New-Item -ItemType Directory -Path $scratch
+Set-Content -LiteralPath (Join-Path $scratch "a_v1.txt") -Value "aaaa" -NoNewline -Encoding ascii
+Set-Content -LiteralPath (Join-Path $scratch "a_v2.txt") -Value "baa" -NoNewline -Encoding ascii
+Set-Content -LiteralPath (Join-Path $scratch "b_v1.txt") -Value "aaaa" -NoNewline -Encoding ascii
+& $py -B -m tekmerion build-corpus --document A v1 (Join-Path $scratch "a_v1.txt") --document A v2 (Join-Path $scratch "a_v2.txt") --document B v1 (Join-Path $scratch "b_v1.txt") --output (Join-Path $scratch "corpus.json")
+& $py -B -m tekmerion locate-corpus (Join-Path $scratch "corpus.json") --query-file examples/fixtures/corpus_query.json --limit 4
+& $py -B -m tekmerion verify-batch (Join-Path $scratch "corpus.json") examples/fixtures/citations_all_valid.json
+$report = Join-Path $scratch "report.json"
+& $py -B -m tekmerion export-report (Join-Path $scratch "corpus.json") --query-file examples/fixtures/corpus_query.json --limit 4 --output $report
+& $py -B -m tekmerion replay-report $report (Join-Path $scratch "corpus.json") --query-file examples/fixtures/corpus_query.json
+```
+
+This example should report snapshot
+`a15bf6dd17e918dfe30493278b9fc3d3c30a62fe3d233ef59c29119b77a31fd3`,
+four returned hits with truncation and the last hit at ordinal 1 `[1,3)`, three
+exact batch matches, and a matching report replay. The runnable demo
+`examples/build_corpus_demo.py <new-scratch-directory>` writes only inside a new
+explicit scratch directory. See
+[ADR 0012](docs/decisions/0012-local-corpus-import.md).
+
+## Citation offset drift between versions
+
+Check whether a source-verified quotation keeps its offsets in another version
+of the same document:
+
+```powershell
+python -m tekmerion check-drift examples/fixtures/corpus.json examples/fixtures/drift_a_v1.json --source-ordinal 0 --target-ordinal 1 --expected-snapshot a15bf6dd17e918dfe30493278b9fc3d3c30a62fe3d233ef59c29119b77a31fd3
+```
+
+The fixture citation verifies at `[0,2)` in A v1 and moves to `[1,3)` in A v2.
+Using the second citation from `citations_all_valid.json` in the reverse
+direction reports `ambiguous` with the first two verified target spans `[0,2)`
+and `[1,3)` because A v1 contains overlapping `aa` occurrences. Outcomes are
+`unchanged`, `moved`, `ambiguous`, and `absent`; at most two target matches are
+consumed and displayed, with a lower-bound indicator for multiple matches. The
+command exits 0 only for unchanged, 1 for drift or source verification failure,
+and 2 for invalid input with empty stdout. It never rewrites a citation or
+assigns semantic support. See
+[ADR 0013](docs/decisions/0013-citation-offset-drift.md).
+
+## Batch citation drift against one target revision
+
+Audit a supplied citation batch whose items share one source ordinal against
+one explicitly selected target revision:
+
+```powershell
+python -m tekmerion check-drift-batch examples/fixtures/corpus.json examples/fixtures/citations_mixed.json --target-ordinal 1
+```
+
+The mixed fixture has six items all tied to ordinal 0. Against A v2 (ordinal 1)
+it reports one `moved` quote from `[0,2)` to `[1,3)` and five source failures,
+with zero `absent`, and exits 1. Source failures preserve their exact status
+and reason, skip target search, and return null drift. The paired fixture
+returns one each of `unchanged`, `moved`, `ambiguous`, and `absent`; the
+all-unchanged fixture (with duplicate items) exits 0. Mixed source ordinals
+such as the current all-valid fixture are invalid for this new command only;
+`verify-batch` still supports mixed sources. Results contain safe ordinals,
+statuses/reasons, drift flags, and at most two verified spans, with counts for
+all five categories summing to total. No text, quotes, citation IDs, labels,
+paths, or metadata are emitted. See
+[ADR 0014](docs/decisions/0014-batch-citation-drift-audit.md).
 
 ## Claims, evidence, and abstention
 
