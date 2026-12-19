@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "kind": "tekmerion.document",
+  "document": {
+    "document_id": "offset-example",
+    "text": "A😀é\r\nҚазақ",
+    "title": "Synthetic offset-unit example",
+    "language": "kk-en",
+    "source_id": "synthetic-offset-example",
+    "source_url": "https://example.invalid/tekmerion/offset-example",
+    "version_id": "1",
+    "created_at": null,
+    "retrieved_at": null,
+    "content_hash": "80fdfdc24e9a524acdfbed7c38e4b5459e64a3c7ea6480647fc4b0fc64856547"
+  }
+}

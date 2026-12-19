@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "kind": "tekmerion.external_citation",
+  "citation": {
+    "document_id": "offset-example",
+    "document_version": "1",
+    "document_hash": "80fdfdc24e9a524acdfbed7c38e4b5459e64a3c7ea6480647fc4b0fc64856547",
+    "quote": "Қазақ",
+    "unit": "utf16-unit",
+    "start": 7,
+    "end": 12
+  }
+}

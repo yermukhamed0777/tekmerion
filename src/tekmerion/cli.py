@@ -16,6 +16,10 @@ from tekmerion.corpus_import import CorpusSource, write_corpus_file
 from tekmerion.drift import check_citation_drift, check_citation_drift_batch
 from tekmerion.evaluation.runner import run_evaluation
 from tekmerion.exceptions import RetrievalValidationError, TekmerionError
+from tekmerion.external_citations import (
+    load_external_citation_file,
+    verify_external_citation,
+)
 from tekmerion.io.json_io import (
     load_citation_batch_file,
     load_citation_payload_file,
@@ -32,6 +36,7 @@ from tekmerion.locate import (
     locate_literal_citations,
 )
 from tekmerion.report import CorpusLocateReport, replay_corpus_report
+from tekmerion.span_units import verify_offset_span
 
 CLI_SCHEMA_VERSION = "1.0"
 EXIT_OK = 0
@@ -61,6 +66,55 @@ def _parser() -> argparse.ArgumentParser:
     )
     verify_parser.add_argument("document", metavar="DOCUMENT", help="document JSON file")
     verify_parser.add_argument("citation", metavar="CITATION", help="citation JSON file")
+
+    verify_span_parser = commands.add_parser(
+        "verify-span",
+        help="verify a supplied query at an explicit code-point, UTF-8, or UTF-16 span",
+    )
+    verify_span_parser.add_argument(
+        "document",
+        metavar="DOCUMENT",
+        help="document JSON file",
+    )
+    verify_span_parser.add_argument(
+        "--query-file",
+        required=True,
+        metavar="FILE",
+        help="JSON file containing one query string",
+    )
+    verify_span_parser.add_argument(
+        "--unit",
+        required=True,
+        metavar="UNIT",
+        help="offset unit: codepoint, utf8-byte, or utf16-unit",
+    )
+    verify_span_parser.add_argument(
+        "--start",
+        required=True,
+        metavar="N",
+        help="zero-based inclusive span start in the explicit unit",
+    )
+    verify_span_parser.add_argument(
+        "--end",
+        required=True,
+        metavar="N",
+        help="zero-based exclusive span end in the explicit unit",
+    )
+
+    verify_external_parser = commands.add_parser(
+        "verify-external",
+        help="verify a strict external citation bound to source identity",
+    )
+    verify_external_parser.add_argument(
+        "document",
+        metavar="DOCUMENT",
+        help="document JSON file",
+    )
+    verify_external_parser.add_argument(
+        "external",
+        metavar="EXTERNAL",
+        help="versioned tekmerion.external_citation JSON file",
+    )
 
     verify_batch_parser = commands.add_parser(
         "verify-batch",
@@ -287,6 +341,58 @@ def _run_verify(document_path: str, citation_path: str) -> int:
     )
     payload = _success("verify")
     payload["result"] = result.to_dict()
+    _emit(payload)
+    return EXIT_OK if result.is_exact_match else EXIT_VERIFICATION_FAILED
+
+
+def _run_verify_span(
+    document_path: str,
+    query_path: str,
+    unit: str,
+    start_token: str,
+    end_token: str,
+) -> int:
+    try:
+        document = load_document_file(document_path)
+    except (TekmerionError, OSError, UnicodeError, ValueError, OverflowError) as exc:
+        raise RetrievalValidationError(
+            "document must be a readable Tekmerion document JSON file."
+        ) from exc
+    try:
+        query = load_query_string_file(query_path)
+    except (TekmerionError, OSError, UnicodeError, ValueError, OverflowError) as exc:
+        raise RetrievalValidationError("query file must be a readable JSON string.") from exc
+    start = _parse_ordinal_token(start_token, "start")
+    end = _parse_ordinal_token(end_token, "end")
+    result = verify_offset_span(
+        document,
+        query,
+        unit=unit,
+        start=start,
+        end=end,
+    )
+    payload = _success("verify-span")
+    payload.update(result.to_dict())
+    _emit(payload)
+    return EXIT_OK if result.is_exact_match else EXIT_VERIFICATION_FAILED
+
+
+def _run_verify_external(document_path: str, external_path: str) -> int:
+    try:
+        document = load_document_file(document_path)
+    except (TekmerionError, OSError, UnicodeError, ValueError, OverflowError) as exc:
+        raise RetrievalValidationError(
+            "document must be a readable Tekmerion document JSON file."
+        ) from exc
+    try:
+        external = load_external_citation_file(external_path)
+    except (TekmerionError, OSError, UnicodeError, ValueError, OverflowError) as exc:
+        raise RetrievalValidationError(
+            "external citation file must be a readable Tekmerion external citation JSON file."
+        ) from exc
+    result = verify_external_citation(document, external)
+    payload = _success("verify-external")
+    payload.update(result.to_dict())
     _emit(payload)
     return EXIT_OK if result.is_exact_match else EXIT_VERIFICATION_FAILED
 
@@ -554,6 +660,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         if args.command == "verify":
             return _run_verify(args.document, args.citation)
+        if args.command == "verify-span":
+            return _run_verify_span(
+                args.document,
+                args.query_file,
+                args.unit,
+                args.start,
+                args.end,
+            )
+        if args.command == "verify-external":
+            return _run_verify_external(args.document, args.external)
         if args.command == "verify-batch":
             return _run_verify_batch(args.corpus, args.batch)
         if args.command == "check-drift":

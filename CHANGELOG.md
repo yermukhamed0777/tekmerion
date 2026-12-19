@@ -6,6 +6,12 @@ This increment does not complete Phase 1.
 
 ### Added
 
+- A separate strict `tekmerion.external_citation` schema 1.0 API and additive
+  `verify-external` CLI. It binds caller-supplied document ID, version, hash,
+  quote and unit/offset span, checks identity before conversion with the
+  verifier's precedence and reason codes, reuses three-unit conversion and
+  citation verification, and limits safe output to status/reason, unit, content
+  hash and successful bounds. Both file loader failures are safely wrapped.
 - Immutable `DocumentChunk` records for deterministic fixed-size windows with
   original document ID, version, full content hash, absolute code-point
   offsets, exact slice text, and stable chunk identities.
@@ -60,8 +66,16 @@ This increment does not complete Phase 1.
   failures separately from absent quotes, continue in input order, and report
   safe counts/items without changing mixed-source `verify-batch` behavior.
 
+- A separate explicit-offset-unit adapter and additive `verify-span` command
+  for zero-based code-point, UTF-8 byte, and UTF-16 spans, with split-character
+  rejection, unchanged-query verification, and safe three-unit bounds.
+
 ### Fixed
 
+- `verify-span` document/query file failures now cross the CLI boundary as
+  stable safe `RetrievalValidationError` envelopes without leaking paths,
+  unexpected fields, or duplicate keys; the detailed Python loaders retain
+  their existing exception behavior.
 - Chunk-local spans are validated before the chunk start is added; stale and
   altered chunk records raise `ChunkValidationError` instead of producing
   plausible-looking offsets.

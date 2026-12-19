@@ -508,6 +508,52 @@ all five categories summing to total. No text, quotes, citation IDs, labels,
 paths, or metadata are emitted. See
 [ADR 0014](docs/decisions/0014-batch-citation-drift-audit.md).
 
+## Verifying spans given in explicit offset units
+
+Check a supplied literal query at a span expressed in code points, UTF-8
+bytes, or UTF-16 code units:
+
+```powershell
+python -m tekmerion verify-span examples/fixtures/offset_document.json --query-file examples/fixtures/offset_query.json --unit utf8-byte --start 10 --end 20
+```
+
+The fixture text is `A😀e\u0301\r\nҚазақ`; the query is `Қазақ`. Codepoint
+`6..11`, UTF-8 byte `10..20`, and UTF-16 unit `7..12` all verify the same
+quote and report identical canonical bounds. Offsets are zero-based with an
+exclusive end. Conversion never guesses units, rounds a boundary, normalizes
+text, changes newlines, adds/removes a BOM, or treats grapheme clusters as
+units; split-character boundaries are invalid. A changed query at valid
+bounds returns `QUOTE_MISMATCH` with exit 1. Invalid conversions or input exit
+2 with empty stdout and a safe error on stderr. Results contain only status,
+reason, canonical offset convention, document content hash, and that span's
+bounds in all three units. This checks the current local document; use
+`verify` for previously recorded version/hash claims. See
+[ADR 0015](docs/decisions/0015-explicit-offset-units.md).
+
+## Verifying an external citation bound to source identity
+
+Check a strict versioned `tekmerion.external_citation` envelope against one
+supplied local document:
+
+```powershell
+python -m tekmerion verify-external examples/fixtures/offset_document.json examples/fixtures/external_utf16.json
+```
+
+The citation object requires `document_id`, `document_version`, `document_hash`,
+`quote`, `unit`, `start`, and `end`; the caller's ID, version, hash, and quote
+are preserved and the hash is bound to that source version. After structure
+validation, identity is checked before offset conversion: wrong ID returns
+`DOCUMENT_NOT_FOUND`, while wrong hash or version returns `VERSION_MISMATCH`
+with no converted bounds. Only matching identity is converted with
+`convert_offset_span`; split-character boundaries fail safely. The fixture
+quote `Қазақ` at UTF-16 unit `7..12` verifies exactly and reports code-point
+`6..11`, UTF-8 byte `10..20`, and UTF-16 unit `7..12`. A changed quote at valid
+bounds returns `QUOTE_MISMATCH`; invalid input exits 2 with empty stdout and a
+safe error. Results omit source text, quote and labels and are limited to
+status/reason, unit, document hash, and successful three-unit bounds. This is
+not semantic support or factual truth. See
+[ADR 0016](docs/decisions/0016-external-version-bound-citations.md).
+
 ## Claims, evidence, and abstention
 
 ```python

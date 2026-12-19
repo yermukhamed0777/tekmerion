@@ -487,3 +487,51 @@ reasons, drift flags, and at most two verified spans. Mixed-source
 target for a batch with one common source. It does not normalize text, replace
 quotes or offsets, infer versions, establish authenticity, or assign semantic
 support.
+
+### 3.23 Offset-unit confusion, split characters, and boundary leakage
+
+**Threat:** a caller supplies byte or UTF-16 offsets but the system guesses code
+points, rounds a boundary inside a character, adds or removes a BOM, normalizes
+text or newlines, derives a quote from the document, or leaks text, query,
+metadata, labels, or paths through results or diagnostics.
+
+**Controls:** `convert_offset_span` requires an explicit unit name and integer
+non-boolean start/end values, rejects negative, reversed, empty, out-of-bounds,
+and split-character boundaries, and scans the original document once without
+an encoding BOM or normalization. A literal U+FEFF is counted as text. The
+verification adapter passes the supplied literal query unchanged at converted
+code-point bounds to the existing verifier against the current local document.
+Results contain only status, reason, canonical offset convention, document
+content hash, and bounds in all three units. Invalid conversions produce a
+safe stderr error, empty stdout, and exit 2; valid mismatches are structured
+exit 1.
+
+**Limit:** this is not grapheme-aware indexing, an external version/hash claim,
+text repair, automatic relocation, or semantic verification. Existing `verify`
+remains the route for previously recorded source versions and hashes.
+
+### 3.24 External-citation identity substitution and offset preconversion
+
+**Threat:** an external citation's ID, version, hash, or quote is replaced by
+current local-document metadata or a sliced passage; offsets are translated
+against the wrong source before identity is known; malformed external JSON or
+split boundaries leak paths, keys, text, quotes, or raw loader errors.
+
+**Controls:** the strict `tekmerion.external_citation` schema 1.0 requires
+exactly the listed fields and types; bounded strict JSON parsing rejects
+duplicate keys, invalid UTF-8, unknown/missing fields, oversized input, and
+malformed values safely. Structure is validated first. For well-formed fields,
+identity precedence matches the verifier (ID, then hash, then version) and
+failures return status/reason without conversion or bounds. Only after
+identity agreement is `convert_offset_span` used; a canonical `Citation`
+preserves the caller's ID, version, hash, and quote and uses converted
+code-point bounds. No local identity substitution, sliced quote, relocation,
+guessing, or semantic label is allowed. Both document and external file
+loaders are wrapped at the CLI boundary in stable safe errors; result output
+is limited to status/reason, unit, content hash, and successful three-unit
+bounds.
+
+**Limit:** this verifies an external citation against one supplied source
+document version; identity failure is not a truth judgment, and exact
+agreement does not establish authenticity, semantic support, or current
+validity. It is not a general trust store or automatic relocation service.

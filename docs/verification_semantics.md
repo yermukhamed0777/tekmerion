@@ -476,3 +476,54 @@ sum to total. Results omit raw passages, quotes, citation IDs, identity labels,
 paths, input values, and metadata. The CLI exits 0 only for all-verified
 all-unchanged audits, 1 for completed drift/source failures, and 2 for invalid
 input with empty stdout and one safe error.
+
+## 20. Explicit offset units and span verification
+
+`tekmerion.span_units` treats zero-based end-exclusive spans in code points,
+UTF-8 bytes, or UTF-16 code units as explicit caller-supplied units. The unit is
+never guessed. Conversion validates integer non-boolean offsets, rejects
+negative, reversed, empty, out-of-bounds, and split-character boundaries, and
+scans the original `Document.text` without adding a BOM, normalizing Unicode,
+changing newlines, or stripping U+FEFF. Combining marks are separate code
+points; UTF-16 surrogate pairs use two code units; grapheme-aware indexing is
+not claimed.
+
+The converted code-point bounds are passed with the unchanged supplied
+literal query to the existing citation verifier against the current local
+document. The safe result contains status, reason, canonical offset
+convention, document content hash, and bounds in all three units. It never
+derives the query from the document, relocates a mismatch, manufactures an
+external citation identity, or assigns semantic support. Existing `verify`
+remains the route for previously recorded version/hash claims. The CLI exits 0
+for exact agreement, 1 for a structured mismatch at valid bounds, and 2 with
+empty stdout and a safe stderr error for invalid conversion or input.
+
+## 21. External citations bound to source identity
+
+`tekmerion.external_citation` schema 1.0 is a separate strict envelope:
+`{"schema_version":"1.0","kind":"tekmerion.external_citation","citation":{...}}`.
+The citation object requires exactly `document_id`, `document_version`,
+`document_hash`, `quote`, `unit`, `start`, and `end`. IDs and the version must
+be non-empty strings; the quote must be a non-empty string; the hash must be
+64 hex characters; unit is one of `codepoint`, `utf8-byte`, `utf16-unit`; and
+offsets are non-boolean integers. Missing or unknown fields are rejected.
+
+The loader and verification API preserve the caller's identity and quote
+exactly. After structural validation, identity is checked in the existing
+verifier precedence before offset conversion: a wrong document ID yields
+`DOCUMENT_NOT_FOUND` / `document_id_mismatch`; a wrong content hash yields
+`VERSION_MISMATCH` / `document_hash_mismatch`; a wrong version label yields
+`VERSION_MISMATCH` / `document_version_mismatch`. Identity failures omit
+converted bounds and do not call the converter. After identity agreement,
+`convert_offset_span` performs explicit-unit conversion and rejects
+split-character or malformed boundaries. The canonical citation uses the
+caller's ID, version, hash, and quote with the converted code-point bounds and
+reuses `verify_citation`.
+
+The safe result contains status, reason, unit, document content hash, and
+three-unit bounds only on successful conversion. `verify-span` remains the
+separate supplied-span workflow against the current local document. The
+`verify-external` CLI exits 0 for exact agreement, 1 for a well-formed identity
+or quote mismatch, and 2 for invalid input with empty stdout and one safe JSON
+error. Loader failures for both input files are wrapped in stable safe
+messages; raw paths, keys, quotes, metadata, and exception text are not echoed.

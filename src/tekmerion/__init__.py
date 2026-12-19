@@ -55,6 +55,15 @@ from tekmerion.exceptions import (
     TekmerionError,
     ValidationError,
 )
+from tekmerion.external_citations import (
+    EXTERNAL_CITATION_KIND,
+    EXTERNAL_CITATION_SCHEMA_VERSION,
+    ExternalCitation,
+    ExternalCitationVerification,
+    external_citation_from_payload,
+    load_external_citation_file,
+    verify_external_citation,
+)
 from tekmerion.locate import (
     CorpusLocateHit,
     CorpusLocateResult,
@@ -77,6 +86,15 @@ from tekmerion.report import (
     replay_corpus_report,
 )
 from tekmerion.retrieval import iter_literal_citations
+from tekmerion.span_units import (
+    SPAN_UNITS,
+    ConvertedOffsetSpan,
+    OffsetSpanVerification,
+    SpanBounds,
+    SpanUnit,
+    convert_offset_span,
+    verify_offset_span,
+)
 
 __all__ = [
     "AbstentionAction",
@@ -96,6 +114,7 @@ __all__ = [
     "CitationDriftBatchResult",
     "CitationVerificationResult",
     "CitationVerifier",
+    "ConvertedOffsetSpan",
     "CorpusBuildResult",
     "CorpusLocateHit",
     "CorpusLocateResult",
@@ -116,12 +135,20 @@ __all__ = [
     "Evidence",
     "EvidenceRelationship",
     "EvidenceValidationError",
+    "EXTERNAL_CITATION_KIND",
+    "EXTERNAL_CITATION_SCHEMA_VERSION",
+    "ExternalCitation",
+    "ExternalCitationVerification",
     "HASH_ENCODING_CONVENTION",
     "LocateHit",
     "LocateResult",
     "OFFSET_CONVENTION",
+    "OffsetSpanVerification",
     "RetrievalValidationError",
+    "SPAN_UNITS",
     "SerializationError",
+    "SpanBounds",
+    "SpanUnit",
     "TekmerionError",
     "ValidationError",
     "VerificationStatus",
@@ -131,14 +158,19 @@ __all__ = [
     "chunk_document",
     "check_citation_drift",
     "check_citation_drift_batch",
+    "convert_offset_span",
+    "external_citation_from_payload",
     "hash_text",
     "iter_literal_citations",
     "locate_literal_citations",
     "locate_corpus",
+    "load_external_citation_file",
     "map_chunk_span",
     "run_evaluation",
     "replay_corpus_report",
     "verify_citation",
     "verify_citation_batch",
+    "verify_external_citation",
+    "verify_offset_span",
     "write_corpus_file",
 ]
