@@ -1,6 +1,16 @@
 # Tekmerion Architecture
 
-**Status:** Phase 0 foundation, version 0.1.0.dev0.
+**Status:** Phase 0 foundation, version 0.1.0.dev0, plus Phase 1 increments.
+The source is published on GitHub at
+<https://github.com/yermukhamed0777/tekmerion> under the MIT license; see
+[SECURITY.md](../SECURITY.md) for the vulnerability reporting URL. These docs
+were checked against commit `0994288` before this change. The GitHub Actions
+workflow targets Ubuntu Python 3.10–3.14 plus a wheel build/install. This
+project is **not** published to PyPI: PyPI `tekmerion` `0.2.0` is a different
+package whose wheel `METADATA` states `License: All rights reserved. (c) 2026
+Axiovex Systems, LLC`. Do not install this project with
+`pip install tekmerion`; install from a source checkout. See
+[dependencies.md](dependencies.md).
 
 ## 1. Design intent
 
@@ -49,6 +59,10 @@ The version-aware corpus path is
 `Document records -> corpus.DocumentCorpus -> locate.locate_corpus -> verify_citation`.
 The file path is
 `corpus JSON -> io.json_io.load_corpus_file -> DocumentCorpus -> locate.locate_corpus`.
+The corpus output path is
+`local UTF-8 files -> corpus_import.write_corpus_file -> new corpus JSON`, and
+the report path is
+`corpus JSON + query -> report.CorpusLocateReport.from_result -> new corpus_report JSON -> report.replay_corpus_report`.
 Production code does not import examples, and every displayed candidate is
 checked by the same verifier.
 
@@ -63,6 +77,12 @@ checked by the same verifier.
 | `retrieval` | Lazy exact single-document literal citation candidates |
 | `corpus` | Ordered bounded version-aware document snapshots and snapshot IDs |
 | `locate` | Bounded locate orchestration, safe result fields, and deterministic verification |
+| `span_units` | Explicit code-point, UTF-8 byte, and UTF-16 span conversion and verification |
+| `external_citations` | Strict version-bound external citation envelope and identity-first verification |
+| `batch` | Supplied citation batch verification against an exact corpus snapshot |
+| `drift` | Citation offset drift and batch drift against one explicit target revision |
+| `corpus_import` | Explicit local UTF-8 file import into a new `tekmerion.corpus` file |
+| `report` | Versioned bounded `tekmerion.corpus_report` export and local replay |
 | `citations.models` | Untrusted citation/span request with optional ID and version label |
 | `citations.spans` | Zero-based Unicode code-point offset checks |
 | `citations.verification` | Structured deterministic verification statuses |
@@ -72,8 +92,8 @@ checked by the same verifier.
 | `policies.abstention` | Configurable respond/abstain policy, structured reasons, explanation |
 | `evaluation.metrics` | Counts, guarded precision/recall, per-category metrics |
 | `evaluation.runner` | Case/dataset/report models and deterministic runner |
-| `io.json_io` | Versioned document/citation/dataset/corpus JSON, strict query-string loading, file limits |
-| `cli` | `verify`, `locate`, `locate-corpus`, and `evaluate` with structured JSON output and exit codes |
+| `io.json_io` | Versioned JSON readers for document, citation, corpus, corpus report, citation batch, evaluation dataset, and strict query strings; file limits |
+| `cli` | All commands in `src/tekmerion/cli.py`: `verify`, `verify-span`, `verify-external`, `verify-batch`, `check-drift`, `check-drift-batch`, `locate`, `locate-corpus`, `export-report`, `replay-report`, `build-corpus`, `evaluate`, with structured JSON output and exit codes |
 
 ## 4. Deterministic verification flow
 
@@ -194,9 +214,17 @@ generator computes only hashes and valid offsets from authored text.
 
 All file formats use `schema_version: "1.0"` and an explicit kind:
 
-- `tekmerion.document`;
-- `tekmerion.citation`;
-- `tekmerion.evaluation_dataset`.
+- `tekmerion.document` (input);
+- `tekmerion.citation` (input);
+- `tekmerion.corpus` (input; also written exclusively by `build-corpus`);
+- `tekmerion.corpus_report` (written exclusively by `export-report`, read by `replay-report`);
+- `tekmerion.citation_batch` (input);
+- `tekmerion.external_citation` (input);
+- `tekmerion.evaluation_dataset` (input);
+- `tekmerion.evaluation_report` (emitted by `evaluate`).
+
+CLI stdout/stderr envelopes also use `schema_version: "1.0"` with
+`kind: "tekmerion.cli_result"` or `kind: "tekmerion.cli_error"`.
 
 A document file:
 
@@ -238,8 +266,10 @@ schema decision.
 - **Retrieval/chunking:** fixed-window chunks, mapping, and exact
   single-document literal retrieval now exist; general retrieval systems can
   supply documents and citation spans and must preserve that original mapping.
-  New ranking, multi-document search, or export formats remain outside the
-  current increment.
+  Corpus output (`build-corpus`) and bounded report export (`export-report`) are
+  implemented; general/ranked retrieval, unbounded multi-document search, and
+  further retrieval-evidence interchange formats remain outside the current
+  increment.
 - **Human annotation:** annotation records can populate relationships and
   relationship sources without pretending to be model output.
 - **Vector databases / evaluation libraries:** optional integrations may
@@ -254,10 +284,13 @@ schema decision.
 Phase 0 does not include a web backend, authentication, vector database,
 embedding retrieval, LLM provider SDK, semantic classifier, or human-annotation
 UI. The current Phase 1 increment adds fixed-window chunks, validated mapping,
-exact single-document literal retrieval, a bounded `locate` command, and
-bounded exact literal search over an ordered in-memory corpus snapshot, a
-versioned corpus input file, and the `locate-corpus` command. It does not add a
-general or ranked retrieval engine, filesystem crawler, corpus output format,
-or arbitrary retrieval object schema. No empty module is provided for each
-future idea. The interfaces above are the boundaries where those components can
-be introduced without changing the deterministic verifier.
+exact single-document literal retrieval, bounded `locate` and `locate-corpus`
+commands, explicit-unit and external-citation verification (`verify-span`,
+`verify-external`), batch and drift audits (`verify-batch`, `check-drift`,
+`check-drift-batch`), and on-disk corpus/report output
+(`build-corpus` writes a new `tekmerion.corpus` file; `export-report` writes a
+new `tekmerion.corpus_report` file, replayed by `replay-report`). It does not
+add a general or ranked retrieval engine, a filesystem crawler, PDF/CIF
+extraction, or an arbitrary retrieval object schema. No empty module is
+provided for each future idea. The interfaces above are the boundaries where
+those components can be introduced without changing the deterministic verifier.

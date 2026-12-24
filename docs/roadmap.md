@@ -5,6 +5,16 @@ not commitments to add every listed feature. A narrow Phase 1 chunk-mapping and
 exact literal retrieval increment is in progress and does not complete the
 phase.
 
+**Publication status:** the source is public on GitHub at
+<https://github.com/yermukhamed0777/tekmerion> under the MIT license; see
+[SECURITY.md](SECURITY.md) for the vulnerability reporting URL. These docs were
+checked against commit `0994288` before this change. The GitHub Actions workflow
+targets Ubuntu Python 3.10–3.14 plus a wheel build/install. This project is not
+published to PyPI: PyPI `tekmerion` `0.2.0` is a different package
+(`License: All rights reserved. (c) 2026 Axiovex Systems, LLC` in its wheel
+`METADATA`). Do not run `pip install tekmerion` to install this project;
+install from a GitHub source checkout. See [dependencies.md](dependencies.md).
+
 ## Phase 0 — Deterministic foundation (complete for `0.1.0.dev0`)
 
 - Immutable document model and deterministic content hashing.
@@ -19,12 +29,12 @@ phase.
 
 **Current increment (in progress):** deterministic fixed-size immutable chunks
 with stable IDs, validated mapping from chunk-local spans to original code-point
-offsets, exact single-document literal retrieval, a bounded `locate` terminal
-workflow, and bounded exact literal search over an ordered version-aware
-in-memory corpus snapshot, plus a versioned corpus input file and
-`locate-corpus` CLI. General or ranked retrieval, unbounded multi-document
-search, corpus output/export formats, richer provenance, and stable export
-formats below remain open.
+offsets, exact single-document literal retrieval, bounded `locate` and
+`locate-corpus` CLI workflows, a versioned corpus input file, explicit-file
+corpus output (`build-corpus`), and versioned bounded corpus-report export and
+replay (`export-report`, `replay-report`). General or ranked retrieval,
+unbounded multi-document search, richer provenance, and further retrieval
+evidence formats below remain open.
 
 - Chunk documents with an explicit mapping to original offsets and version.
 - General retrieval interfaces that supply documents and spans without bypassing
@@ -32,7 +42,10 @@ formats below remain open.
   available separately.
 - Richer provenance: retrieval timestamp, query, corpus snapshot, and source
   registry.
-- Stable export formats for retrieval evidence.
+- Corpus output and export are implemented (`build-corpus` writes a new
+  `tekmerion.corpus` file; `export-report` writes a new
+  `tekmerion.corpus_report` file, replayed by `replay-report`); no general
+  retrieval-evidence interchange format is planned here.
 - No mandatory vector database or hosted backend.
 
 ## Phase 2 — Optional semantic assessment adapters

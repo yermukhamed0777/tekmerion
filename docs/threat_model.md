@@ -196,8 +196,13 @@ generalisation.
 kept in a `dev` extra. No AI provider SDK is required.
 
 **Limit:** development and build environments still use third-party packages.
-Audit lockfiles and build environments before release. A package name or
-trademark has not yet been checked.
+Audit lockfiles and build environments before release. The source is published
+on GitHub (<https://github.com/yermukhamed0777/tekmerion>, MIT license) but
+this project is not published to PyPI: PyPI `tekmerion` `0.2.0` is a different
+package whose wheel `METADATA` states `License: All rights reserved. (c) 2026
+Axiovex Systems, LLC` and has no `Author:` line. Users must install from a
+source checkout; `pip install tekmerion` installs that unrelated package until
+the name is resolved. Trademark availability has not been established.
 
 ### 3.12 Semantic labels masquerading as truth
 
@@ -316,9 +321,10 @@ tests cover success, invalid inputs including nested unknown field names, and
 forced mismatches across both streams.
 
 **Limit:** snapshot equality still does not establish source authenticity or
-absence outside the supplied collection. The file is an in-memory input only;
-no on-disk crawl, general/ranked retrieval, semantic assessment, or on-disk
-corpus output format is added.
+absence outside the supplied collection. This reader is input-only; explicit
+on-disk corpus creation is handled separately by `build-corpus` (section 3.20)
+and bounded report export by `export-report` (section 3.18). No on-disk crawl,
+PDF/CIF extraction, general/ranked retrieval, or semantic assessment is added.
 
 ### 3.18 Versioned corpus reports and replay leakage
 
@@ -381,10 +387,11 @@ ordered rows.
 
 ## 5. Reporting
 
-When a public repository is established, configure a private vulnerability
-reporting channel and update `SECURITY.md`. Until then, do not invent an email
-address. Do not include confidential documents, API keys, or personal data in a
-report.
+The public GitHub repository is
+<https://github.com/yermukhamed0777/tekmerion>; see
+[SECURITY.md](../SECURITY.md) for the vulnerability reporting URL. No ad-hoc
+email address is invented here. Do not include confidential documents, API
+keys, or personal data in a report.
 
 ### 3.20 Local corpus import, path handling, and output privacy
 
