@@ -36,7 +36,7 @@ jobs:
         run: python -m pytest
 
   build:
-    name: Build and install wheel
+    name: Build, install wheel, and evaluate external documents
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -56,3 +56,24 @@ jobs:
           /tmp/tekmerion-wheel-venv/bin/python -c "import tekmerion; print(tekmerion.__version__)"
           /tmp/tekmerion-wheel-venv/bin/tekmerion evaluate "$GITHUB_WORKSPACE/datasets/synthetic/citation_benchmark.json"
           /tmp/tekmerion-wheel-venv/bin/tekmerion verify "$GITHUB_WORKSPACE/examples/fixtures/water_document.json" "$GITHUB_WORKSPACE/examples/fixtures/water_citation.json"
+      # Dev harness only: it downloads public-domain sources into $RUNNER_TEMP.
+      # The shipped package/CLI never fetches source URLs.
+      - name: External document evaluation
+        timeout-minutes: 25
+        run: |
+          OUT="$RUNNER_TEMP/external-docs"
+          SOURCES="$RUNNER_TEMP/external-docs-sources"
+          /tmp/tekmerion-wheel-venv/bin/python "$GITHUB_WORKSPACE/dev/harness/evaluate_external_documents.py" \
+            --python /tmp/tekmerion-wheel-venv/bin/python \
+            --out "$OUT" \
+            --sources-dir "$SOURCES" \
+            --per-doc 12 \
+            --runs 2
+      - name: Upload external document evaluation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: external-document-evaluation
+          path: ${{ runner.temp }}/external-docs
+          if-no-files-found: warn
+          retention-days: 7
