@@ -504,9 +504,20 @@ def evaluation_dataset_from_payload(payload: object) -> EvaluationDataset:
         raise SerializationError(f"$: {exc}") from exc
 
 
+_MAX_ECHOED_TOKEN_CHARS = 32
+
+
+def _bounded_token_repr(token: str) -> str:
+    """Return a length-bounded repr of an untrusted JSON token for diagnostics."""
+    if len(token) <= _MAX_ECHOED_TOKEN_CHARS:
+        return repr(token)
+    head = token[:_MAX_ECHOED_TOKEN_CHARS]
+    return f"{head!r}... ({len(token)} characters total)"
+
+
 def _reject_constant(token: str) -> NoReturn:
     raise SerializationError(
-        f"Non-standard JSON constant {token!r} is not allowed; "
+        f"Non-standard JSON constant {_bounded_token_repr(token)} is not allowed; "
         "only finite JSON numbers are accepted."
     )
 
@@ -525,11 +536,12 @@ def _finite_json_float(token: str) -> float:
         value = float(token)
     except (ValueError, OverflowError) as exc:
         raise SerializationError(
-            f"JSON number {token!r} cannot be represented as a finite float."
+            f"JSON number {_bounded_token_repr(token)} cannot be represented as a finite float."
         ) from exc
     if not math.isfinite(value):
         raise SerializationError(
-            f"Non-finite JSON number {token!r} is not allowed; only finite numbers are accepted."
+            f"Non-finite JSON number {_bounded_token_repr(token)} is not allowed; "
+            "only finite numbers are accepted."
         )
     return value
 
