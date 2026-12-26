@@ -357,3 +357,17 @@ def test_huge_integer_literal_is_rejected_at_default_digit_limit(work_tmp: Path)
             load_citation_payload_file(path)
     finally:
         sys.set_int_max_str_digits(previous_limit)
+
+
+def test_nonfinite_float_error_message_is_bounded(work_tmp: Path) -> None:
+    token = "1e" + "9" * 99_998
+    text = (
+        '{"schema_version": "1.0", "kind": "tekmerion.citation", '
+        f'"citation": {{"start": {token}}}}}'
+    )
+    path = write_text(work_tmp / "huge-float.json", text)
+    with pytest.raises(SerializationError) as excinfo:
+        load_citation_payload_file(path)
+    message = str(excinfo.value)
+    assert len(message) <= 256
+    assert "100000 characters total" in message

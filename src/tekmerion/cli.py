@@ -35,6 +35,12 @@ from tekmerion.locate import (
     locate_corpus,
     locate_literal_citations,
 )
+from tekmerion.ranking import DEFAULT_LIMIT as RANK_DEFAULT_LIMIT
+from tekmerion.ranking import DEFAULT_WINDOW_CODEPOINTS as RANK_DEFAULT_WINDOW_CODEPOINTS
+from tekmerion.ranking import MAX_LIMIT as RANK_MAX_LIMIT
+from tekmerion.ranking import MAX_WINDOW_CODEPOINTS as RANK_MAX_WINDOW_CODEPOINTS
+from tekmerion.ranking import MIN_WINDOW_CODEPOINTS as RANK_MIN_WINDOW_CODEPOINTS
+from tekmerion.ranking import RANKING_KIND, rank_corpus
 from tekmerion.report import CorpusLocateReport, replay_corpus_report
 from tekmerion.span_units import verify_offset_span
 
@@ -201,6 +207,44 @@ def _parser() -> argparse.ArgumentParser:
         metavar="N",
         default=None,
         help=(f"maximum reported hits from 1 through {MAX_LIMIT} (default {DEFAULT_LIMIT})"),
+    )
+
+    rank_parser = commands.add_parser(
+        "rank-corpus",
+        help="rank bounded lexical candidates in an ordered document corpus",
+    )
+    rank_parser.add_argument("corpus", metavar="CORPUS", help="corpus JSON file")
+    rank_parser.add_argument(
+        "--query-file",
+        required=True,
+        metavar="FILE",
+        help="JSON file containing one query string",
+    )
+    rank_parser.add_argument(
+        "--limit",
+        metavar="N",
+        default=None,
+        help=(
+            f"maximum reported hits from 1 through {RANK_MAX_LIMIT} (default {RANK_DEFAULT_LIMIT})"
+        ),
+    )
+    rank_parser.add_argument(
+        "--span-selection",
+        metavar="MODE",
+        default=None,
+        help=(
+            "representative span per document: best_passage (default) or "
+            "earliest_token (previous behaviour)"
+        ),
+    )
+    rank_parser.add_argument(
+        "--window-codepoints",
+        metavar="N",
+        default=None,
+        help=(
+            f"maximum passage window width in code points from {RANK_MIN_WINDOW_CODEPOINTS} "
+            f"through {RANK_MAX_WINDOW_CODEPOINTS} (default {RANK_DEFAULT_WINDOW_CODEPOINTS})"
+        ),
     )
 
     corpus_parser = commands.add_parser(
@@ -512,6 +556,29 @@ def _parse_limit(token: str | None) -> int:
     return value
 
 
+def _parse_window_codepoints(token: str | None) -> int:
+    if token is None:
+        return RANK_DEFAULT_WINDOW_CODEPOINTS
+    if not token.isascii() or not token.isdigit():
+        raise RetrievalValidationError(
+            "window-codepoints must be an integer from "
+            f"{RANK_MIN_WINDOW_CODEPOINTS} through {RANK_MAX_WINDOW_CODEPOINTS}."
+        )
+    try:
+        value = int(token, 10)
+    except (ValueError, OverflowError) as exc:
+        raise RetrievalValidationError(
+            "window-codepoints must be an integer from "
+            f"{RANK_MIN_WINDOW_CODEPOINTS} through {RANK_MAX_WINDOW_CODEPOINTS}."
+        ) from exc
+    if not RANK_MIN_WINDOW_CODEPOINTS <= value <= RANK_MAX_WINDOW_CODEPOINTS:
+        raise RetrievalValidationError(
+            "window-codepoints must be an integer from "
+            f"{RANK_MIN_WINDOW_CODEPOINTS} through {RANK_MAX_WINDOW_CODEPOINTS}."
+        )
+    return value
+
+
 def _run_locate(document_path: str, query_path: str, limit_token: str | None) -> int:
     limit = _parse_limit(limit_token)
     try:
@@ -554,6 +621,43 @@ def _run_locate_corpus(
     payload.update(result.to_dict())
     _emit(payload)
     return EXIT_OK if result.all_exact else EXIT_VERIFICATION_FAILED
+
+
+def _run_rank_corpus(
+    corpus_path: str,
+    query_path: str,
+    limit_token: str | None,
+    span_selection_token: str | None = None,
+    window_codepoints_token: str | None = None,
+) -> int:
+    limit = _parse_limit(limit_token)
+    window_codepoints = _parse_window_codepoints(window_codepoints_token)
+    try:
+        corpus = load_corpus_file(corpus_path)
+    except (TekmerionError, OSError, UnicodeError, ValueError, OverflowError) as exc:
+        raise RetrievalValidationError(
+            "corpus file must be a readable Tekmerion corpus JSON file."
+        ) from exc
+    try:
+        query = load_query_string_file(query_path)
+    except (TekmerionError, OSError, UnicodeError, ValueError, OverflowError) as exc:
+        raise RetrievalValidationError("query file must be a readable JSON string.") from exc
+    if span_selection_token is None:
+        result = rank_corpus(corpus, query, limit=limit, window_codepoints=window_codepoints)
+    else:
+        result = rank_corpus(
+            corpus,
+            query,
+            limit=limit,
+            span_selection=span_selection_token,
+            window_codepoints=window_codepoints,
+        )
+    payload = _success("rank-corpus")
+    payload.update(result.to_dict())
+    payload["result_kind"] = RANKING_KIND
+    payload["kind"] = "tekmerion.cli_result"
+    _emit(payload)
+    return EXIT_OK
 
 
 def _run_export_report(
@@ -688,6 +792,14 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
         if args.command == "locate":
             return _run_locate(args.document, args.query_file, args.limit)
+        if args.command == "rank-corpus":
+            return _run_rank_corpus(
+                args.corpus,
+                args.query_file,
+                args.limit,
+                args.span_selection,
+                args.window_codepoints,
+            )
         if args.command == "locate-corpus":
             return _run_locate_corpus(args.corpus, args.query_file, args.limit)
         if args.command == "export-report":

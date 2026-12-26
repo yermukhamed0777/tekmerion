@@ -80,6 +80,19 @@ from tekmerion.policies.abstention import (
     AbstentionReason,
     evaluate_abstention,
 )
+from tekmerion.ranking import (
+    DEFAULT_SPAN_SELECTION,
+    DEFAULT_WINDOW_CODEPOINTS,
+    MAX_WINDOW_CODEPOINTS,
+    MIN_WINDOW_CODEPOINTS,
+    RANKING_KIND,
+    RANKING_SCHEMA_VERSION,
+    SPAN_SELECTIONS,
+    RankedHit,
+    RankedSearchResult,
+    rank_corpus,
+    rank_metrics,
+)
 from tekmerion.report import (
     CorpusLocateReport,
     CorpusReportReplay,
@@ -173,4 +186,15 @@ __all__ = [
     "verify_external_citation",
     "verify_offset_span",
     "write_corpus_file",
+    "DEFAULT_SPAN_SELECTION",
+    "DEFAULT_WINDOW_CODEPOINTS",
+    "MAX_WINDOW_CODEPOINTS",
+    "MIN_WINDOW_CODEPOINTS",
+    "RANKING_KIND",
+    "RANKING_SCHEMA_VERSION",
+    "SPAN_SELECTIONS",
+    "RankedHit",
+    "RankedSearchResult",
+    "rank_corpus",
+    "rank_metrics",
 ]

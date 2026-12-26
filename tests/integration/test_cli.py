@@ -188,3 +188,19 @@ def test_huge_integer_citation_does_not_crash_cli(work_tmp: Path) -> None:
         payload = json.loads(result.stdout)
         assert payload["result"]["status"] == "INVALID_SPAN"
         assert result.stderr == ""
+
+
+def test_huge_float_citation_error_payload_is_bounded(work_tmp: Path) -> None:
+    token = "1e" + "9" * 99_998
+    base = WATER_CITATION.read_text(encoding="utf-8")
+    text = base.replace('"start": 0', f'"start": {token}')
+    assert text != base
+    path = work_tmp / "huge-float-offset.json"
+    path.write_text(text, encoding="utf-8")
+    result = run_cli("verify", str(WATER_DOCUMENT), str(path))
+    assert result.returncode == 2
+    assert result.stdout == ""
+    assert len(result.stderr) <= 512
+    assert "100000 characters total" in result.stderr
+    payload = json.loads(result.stderr)
+    assert payload["kind"] == "tekmerion.cli_error"
