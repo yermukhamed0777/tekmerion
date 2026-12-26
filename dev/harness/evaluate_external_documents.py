@@ -190,7 +190,8 @@ def cli_version(python: str) -> tuple[str, str]:
             [
                 python,
                 "-c",
-                "import tekmerion; print(getattr(tekmerion, '__version__', 'unknown')); print(getattr(tekmerion, '__file__', 'unknown'))",
+                ("import tekmerion; print(getattr(tekmerion, '__version__', 'unknown')); "
+                "print(getattr(tekmerion, '__file__', 'unknown'))"),
             ],
             check=False,
             capture_output=True,
@@ -450,7 +451,7 @@ def make_cases(source: dict, doc: dict, per_doc: int) -> list[dict]:
     if not exact_spans:
         return cases
 
-    for idx, (start, end, quote) in enumerate(exact_spans[: per_doc // 3]):
+    for idx, (start, end, quote) in enumerate(exact_spans[: max(1, per_doc // 3)]):
         prefix = f"exact-{idx + 1}"
         add(
             f"{doc_id}/{prefix}-codepoint",
@@ -1003,7 +1004,7 @@ def main() -> int:
         all_runs.extend(results)
         (out / "actual_results.jsonl").write_text(
             "".join(
-                json.dumps(r, ensure_ascii=False, separators=(",", ":")) + "\n" for r in results
+                json.dumps(r, ensure_ascii=False, separators=(",", ":")) + "\n" for r in all_runs
             ),
             encoding="utf-8",
         )
@@ -1162,7 +1163,10 @@ def main() -> int:
                 "schema_version": SCHEMA_VERSION,
                 "generated_at": datetime.now(UTC).isoformat(),
                 "hash_algorithm": "sha256",
-                "hash_convention": "SHA-256 over UTF-8 bytes of the original text; no normalization, newline conversion, or BOM removal.",
+                "hash_convention": (
+                    "SHA-256 over UTF-8 bytes of the original text; "
+                    "no normalization, newline conversion, or BOM removal."
+                ),
                 "documents": manifest_entries,
                 "unavailable": failures,
             },
@@ -1384,7 +1388,9 @@ def build_report(
     lines.append("## Determinism")
     lines.append("")
     lines.append(
-        f"{'No case produced different results across runs.' if not summary['nondeterministic'] else str(len(summary['nondeterministic'])) + ' case(s) differed between runs.'}"
+        "No case produced different results across runs."
+        if not summary["nondeterministic"]
+        else f"{len(summary['nondeterministic'])} case(s) differed between runs."
     )
     lines.append("")
     lines.append("## Shortfalls and limitations")
@@ -1400,10 +1406,12 @@ def build_report(
         for f in failures:
             lines.append(f"  - {f}")
     lines.append(
-        "- This is automated evaluation only. It is not human validation, and no claim of human review is made."
+        "- This is automated evaluation only. It is not human validation, "
+        "and no claim of human review is made."
     )
     lines.append(
-        "- The harness exercises the CLI, not the internal API; results describe this CLI version and these inputs."
+        "- The harness exercises the CLI, not the internal API; "
+        "results describe this CLI version and these inputs."
     )
     lines.append("")
     lines.append("## Artifacts")
