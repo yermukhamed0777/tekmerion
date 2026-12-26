@@ -66,6 +66,8 @@ def test_rank_corpus_returns_objective_expected_order(tmp_path: Path) -> None:
     payload = json.loads(result.stdout)
     assert payload["kind"] == "tekmerion.cli_result"
     assert payload["command"] == "rank-corpus"
+    assert payload["schema_version"] == "1.0"
+    assert payload["result_schema_version"] == "1.2"
     assert payload["scoring"]["method"] == "bm25"
     assert [hit["ordinal"] for hit in payload["hits"]] == [1, 0]
     assert payload["hits"][0]["document_id"] == "doc-en-1"
@@ -74,6 +76,23 @@ def test_rank_corpus_returns_objective_expected_order(tmp_path: Path) -> None:
     assert payload["hits"][0]["span"]["codepoint"] == [0, 5]
     assert payload["total_hits"] == 2
     assert payload["truncated"] is False
+
+
+def test_rank_corpus_omitted_limit_truncates_at_ten(tmp_path: Path) -> None:
+    sources = []
+    for index in range(11):
+        path = tmp_path / f"doc-{index}.txt"
+        path.write_text(f"alpha {index}", encoding="utf-8")
+        sources.append((path.stem, "v1", path))
+    corpus = tmp_path / "corpus.json"
+    write_corpus_file(sources, corpus)
+    query = make_query_file(tmp_path, "alpha")
+    result = run_cli("rank-corpus", str(corpus), "--query-file", str(query))
+    assert result.returncode == 0
+    payload = json.loads(result.stdout)
+    assert payload["limit"] == len(payload["hits"]) == 10
+    assert payload["total_hits"] == 11
+    assert payload["truncated"] is True
 
 
 def test_rank_corpus_limit_provenance_and_determinism(tmp_path: Path) -> None:

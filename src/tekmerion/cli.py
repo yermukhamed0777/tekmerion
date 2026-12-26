@@ -40,7 +40,7 @@ from tekmerion.ranking import DEFAULT_WINDOW_CODEPOINTS as RANK_DEFAULT_WINDOW_C
 from tekmerion.ranking import MAX_LIMIT as RANK_MAX_LIMIT
 from tekmerion.ranking import MAX_WINDOW_CODEPOINTS as RANK_MAX_WINDOW_CODEPOINTS
 from tekmerion.ranking import MIN_WINDOW_CODEPOINTS as RANK_MIN_WINDOW_CODEPOINTS
-from tekmerion.ranking import RANKING_KIND, rank_corpus
+from tekmerion.ranking import rank_corpus
 from tekmerion.report import CorpusLocateReport, replay_corpus_report
 from tekmerion.span_units import verify_offset_span
 
@@ -630,7 +630,7 @@ def _run_rank_corpus(
     span_selection_token: str | None = None,
     window_codepoints_token: str | None = None,
 ) -> int:
-    limit = _parse_limit(limit_token)
+    limit = RANK_DEFAULT_LIMIT if limit_token is None else _parse_limit(limit_token)
     window_codepoints = _parse_window_codepoints(window_codepoints_token)
     try:
         corpus = load_corpus_file(corpus_path)
@@ -653,9 +653,10 @@ def _run_rank_corpus(
             window_codepoints=window_codepoints,
         )
     payload = _success("rank-corpus")
-    payload.update(result.to_dict())
-    payload["result_kind"] = RANKING_KIND
-    payload["kind"] = "tekmerion.cli_result"
+    fields = result.to_dict()
+    fields["result_kind"] = fields.pop("kind")
+    fields["result_schema_version"] = fields.pop("schema_version")
+    payload.update(fields)
     _emit(payload)
     return EXIT_OK
 
