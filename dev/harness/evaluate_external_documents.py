@@ -190,8 +190,10 @@ def cli_version(python: str) -> tuple[str, str]:
             [
                 python,
                 "-c",
-                ("import tekmerion; print(getattr(tekmerion, '__version__', 'unknown')); "
-                "print(getattr(tekmerion, '__file__', 'unknown'))"),
+                (
+                    "import tekmerion; print(getattr(tekmerion, '__version__', 'unknown')); "
+                    "print(getattr(tekmerion, '__file__', 'unknown'))"
+                ),
             ],
             check=False,
             capture_output=True,
