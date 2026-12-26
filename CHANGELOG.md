@@ -1,8 +1,30 @@
 # Changelog
 
+## Publication status
+
+The source is published on GitHub at
+<https://github.com/yermukhamed0777/tekmerion> under the MIT license; see
+[SECURITY.md](SECURITY.md) for the vulnerability reporting URL. These docs were
+checked against commit `0994288` before this change. The GitHub Actions workflow
+targets Ubuntu Python 3.10–3.14 plus a wheel build/install; its results are not
+recorded in this tree.
+
+This project is **not** published to PyPI. PyPI `tekmerion` `0.2.0` is a
+different package whose wheel `METADATA` states
+`License: All rights reserved. (c) 2026 Axiovex Systems, LLC` and has no
+`Author:` line; the PyPI JSON `info.author` is `null`. Do not install this
+project with `pip install tekmerion`; install from a GitHub source checkout.
+The synthetic dataset in `datasets/synthetic/` is CC0-1.0
+(`datasets/synthetic/LICENSE`); the code license remains MIT.
+
 ## [Unreleased] — Phase 1 chunk and retrieval increment (in progress)
 
-This increment does not complete Phase 1.
+This increment does not complete Phase 1. The current tree includes the
+chunking and retrieval work listed below: `DocumentChunk`, `chunk_document`,
+`map_chunk_span`, `iter_literal_citations`, bounded `locate`/`locate-corpus`,
+explicit `build-corpus` output, and `export-report`/`replay-report`, together
+with `verify-batch`, `check-drift`, `check-drift-batch`, `verify-span`, and
+`verify-external` in `src/tekmerion/cli.py`.
 
 ### Added
 
@@ -120,9 +142,15 @@ Initial Phase 0 development foundation.
 
 - Semantic support and contradiction are labels supplied by a human or external
   process; no semantic assessment engine exists.
-- No retrieval, chunking, vector database, web backend, or authentication.
+- Historical `0.1.0.dev0` limit: no retrieval, chunking, vector database, web
+  backend, or authentication at that release. Chunking, exact literal retrieval,
+  and bounded corpus/report workflows were added in the Unreleased section
+  above; see `src/tekmerion/cli.py` for the current command set.
 - Not independently validated on real-world citation accuracy.
-- Public package and trademark availability has not been checked.
+- At the time of this initial release there was no publication channel; the
+  source was later published on GitHub under MIT (see Publication status above).
+  No PyPI release exists because PyPI `tekmerion` `0.2.0` is a different
+  package; trademark availability has not been established.
 
 ### Fixed
 

@@ -57,15 +57,56 @@ be supplied by a human, a documented procedure, or a future optional adapter.
 
 Python 3.10 or newer is required. Tekmerion's runtime dependency list is empty.
 
+The source is published at <https://github.com/yermukhamed0777/tekmerion>
+under the MIT license; see [SECURITY.md](SECURITY.md) for the vulnerability
+reporting URL. These docs were checked against commit `0994288` before this
+change. The GitHub Actions workflow targets Ubuntu Python 3.10–3.14 plus a wheel
+build/install.
+
+**This project is not published to PyPI.** PyPI `tekmerion` `0.2.0` is a
+different package: the `tekmerion-0.2.0-py3-none-any.whl` `METADATA` states
+
+```text
+License: All rights reserved. (c) 2026 Axiovex Systems, LLC
+```
+
+That `METADATA` has no `Author:` line, and the PyPI JSON `info.author` is
+`null` (the listed PyPI owner is `tpierson`). Do **not** install this project
+with `pip install tekmerion`; that command installs the unrelated package.
+Clone this GitHub repository and install the local checkout instead:
+
+```bash
+git clone https://github.com/yermukhamed0777/tekmerion.git
+cd tekmerion
+```
+
+Windows (PowerShell):
+
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python -m pip install --upgrade pip
 .\.venv\Scripts\python -m pip install -e ".[dev]"
 ```
 
+Linux/macOS (POSIX shell):
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e ".[dev]"
+```
+
 The development extra installs pytest, coverage, Ruff, mypy, and build. The
-only locally verified interpreter for this Phase 0 foundation was Python 3.14.6;
-CI targets Python 3.10–3.14.
+original local Windows validation used Python 3.14.6; CI targets Python
+3.10–3.14.
+
+With that environment active, these verify and evaluate examples work from a
+fresh checkout using forward-slash paths on Linux/macOS (and on Windows):
+
+```bash
+python -m tekmerion verify examples/fixtures/water_document.json examples/fixtures/water_citation.json
+python -m tekmerion evaluate datasets/synthetic/citation_benchmark.json
+```
 
 ## Fresh-checkout quick starts
 
@@ -74,14 +115,30 @@ fresh checkout after installing the package.
 
 ### Verify an exact citation
 
+Windows (PowerShell):
+
 ```powershell
 python -m tekmerion verify examples\fixtures\water_document.json examples\fixtures\water_citation.json
 ```
 
+Linux/macOS (POSIX shell):
+
+```bash
+python -m tekmerion verify examples/fixtures/water_document.json examples/fixtures/water_citation.json
+```
+
 ### Batch drift check
+
+Windows (PowerShell):
 
 ```powershell
 python -m tekmerion check-drift-batch examples\fixtures\corpus.json examples\fixtures\drift_batch_unchanged.json --target-ordinal 1
+```
+
+Linux/macOS (POSIX shell):
+
+```bash
+python -m tekmerion check-drift-batch examples/fixtures/corpus.json examples/fixtures/drift_batch_unchanged.json --target-ordinal 1
 ```
 
 The first returns `EXACT_MATCH`; the second reports two unchanged items and
@@ -627,8 +684,16 @@ The synthetic multilingual benchmark includes exact English, Russian, Kazakh,
 mixed-language punctuation, combining-character and repeated-quotation cases,
 plus intentionally invalid citations.
 
+Windows (PowerShell):
+
 ```powershell
 python -m tekmerion evaluate .\datasets\synthetic\citation_benchmark.json
+```
+
+Linux/macOS (POSIX shell, forward-slash path):
+
+```bash
+python -m tekmerion evaluate datasets/synthetic/citation_benchmark.json
 ```
 
 The report includes:
@@ -708,7 +773,19 @@ tekmerion/
 
 ## Development checks
 
+Windows (PowerShell):
+
 ```powershell
+python -m pytest
+python -m ruff check .
+python -m ruff format --check .
+python -m mypy src
+python -m build
+```
+
+Linux/macOS (POSIX shell, with `.venv` active):
+
+```bash
 python -m pytest
 python -m ruff check .
 python -m ruff format --check .
@@ -727,7 +804,12 @@ See the [local validation summary](dev/VALIDATION_REPORT.md) and [GitHub Actions
 
 ## License
 
-The source code is distributed under the [MIT License](LICENSE). Dataset and third-party content licensing is separate.
+The source code is distributed under the [MIT License](LICENSE).
+
+The synthetic dataset in `datasets/synthetic/` is dedicated to the public domain
+under [CC0 1.0 Universal (CC0-1.0)](datasets/synthetic/LICENSE). It is authored
+synthetic data, not an independent or real-world benchmark. Dataset and
+third-party content licensing is separate from the code license.
 
 ## AI-assisted development
 

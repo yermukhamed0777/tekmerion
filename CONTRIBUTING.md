@@ -17,12 +17,47 @@ reproducible tests matter more than the number of features.
 ## Development setup
 
 Python 3.10 or newer is required. The runtime dependency list is empty.
-Python 3.14.6 was the locally verified interpreter for this phase.
+Python 3.14.6 was the locally verified interpreter for this phase; the GitHub
+Actions workflow targets Ubuntu Python 3.10–3.14 plus a wheel build/install.
+
+The source is public at <https://github.com/yermukhamed0777/tekmerion> under
+the MIT license; see [SECURITY.md](SECURITY.md) for the vulnerability reporting
+URL. These docs were checked against commit `0994288` before this change. This
+project is not published to PyPI: PyPI `tekmerion` `0.2.0` is a different
+package whose wheel `METADATA` states
+`License: All rights reserved. (c) 2026 Axiovex Systems, LLC` and has no
+`Author:` line. Do not install this project with `pip install tekmerion`;
+install from a GitHub source checkout instead.
+
+Clone and enter the checkout:
+
+```bash
+git clone https://github.com/yermukhamed0777/tekmerion.git
+cd tekmerion
+```
+
+Windows (PowerShell):
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python -m pip install --upgrade pip
 .\.venv\Scripts\python -m pip install -e ".[dev]"
+```
+
+Linux/macOS (POSIX shell):
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e ".[dev]"
+```
+
+With that environment active, the verify and evaluate examples use
+forward-slash paths on Linux/macOS (and also work on Windows):
+
+```bash
+python -m tekmerion verify examples/fixtures/water_document.json examples/fixtures/water_citation.json
+python -m tekmerion evaluate datasets/synthetic/citation_benchmark.json
 ```
 
 ## Before changing code
@@ -38,7 +73,19 @@ python -m venv .venv
 
 ## Required checks
 
+Windows (PowerShell):
+
 ```powershell
+python -m pytest
+python -m ruff check .
+python -m ruff format --check .
+python -m mypy src
+python -m build
+```
+
+Linux/macOS (POSIX shell, with `.venv` active):
+
+```bash
 python -m pytest
 python -m ruff check .
 python -m ruff format --check .
@@ -90,5 +137,8 @@ Keep changes focused. Explain what was executed, what passed, and what remains
 unverified. Disclose material AI assistance and confirm human review. Do not
 include credentials, confidential documents, or personal data.
 
-No remote publication is part of the current local phase. Maintainers decide
-when a change is ready to push or release.
+The source repository is public on GitHub (these docs were checked against
+commit `0994288` before this change); maintainers decide when a change is ready
+to push. There is no PyPI publication and none should be attempted while PyPI
+`tekmerion` holds the unrelated `0.2.0` package. Resolve the distribution name
+and obtain explicit owner authorization before any PyPI release.
