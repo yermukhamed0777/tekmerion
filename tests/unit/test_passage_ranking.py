@@ -222,3 +222,18 @@ def test_large_document_is_localised_in_linear_time() -> None:
     assert hit.passage_token_count == 3
     assert text[hit.start : hit.end] == "silicon refractive index"
     assert elapsed < 1.0, f"passage ranking took {elapsed * 1000:.1f} ms"
+
+
+def test_window_applies_to_the_first_matched_token() -> None:
+    term = "材料" * 5
+    with pytest.raises(RetrievalValidationError, match="no complete matching token"):
+        rank_corpus(corpus_of(term), term, window_codepoints=8)
+    exact = rank_corpus(corpus_of(term), term, window_codepoints=len(term))
+    assert (exact.hits[0].start, exact.hits[0].end) == (0, len(term))
+
+
+def test_oversized_match_does_not_hide_a_later_valid_passage() -> None:
+    text = "long_identifier beta"
+    result = rank_corpus(corpus_of(text), text, window_codepoints=8)
+    hit = result.hits[0]
+    assert text[hit.start : hit.end] == "beta"

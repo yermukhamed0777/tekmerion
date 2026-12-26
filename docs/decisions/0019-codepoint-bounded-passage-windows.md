@@ -54,6 +54,10 @@ logic lives in the new module, per the anti-monolith rule.
   window over the long one when coverage ties.
 - **Trimming.** The winning window is trimmed to the last matched occurrence
   needed for its coverage, so no trailing non-query tokens are reported.
+- **Oversized matches.** Count every match toward the occurrence ceiling.
+  Only whole tokens that fit can anchor a best-passage window. If no match in
+  a matching document fits, raise `RetrievalValidationError` so the caller can
+  widen the window or explicitly request `earliest_token`.
 - **Explicit units.** `span_units_for_document` converts the chosen code-point
   span through `tekmerion.span_units.convert_offset_span`, so every hit carries
   lossless `codepoint`, `utf8-byte` and `utf16-unit` bounds that round-trip

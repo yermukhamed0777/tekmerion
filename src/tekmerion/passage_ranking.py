@@ -185,22 +185,29 @@ def select_best_passage(
             "narrow the query or use span_selection='earliest_token'."
         )
 
+    # Apply the occurrence ceiling before removing matches too wide to anchor a window.
+    matched = [i for i in matched if tokens[i].end_cp - tokens[i].start_cp <= window]
+    if not matched:
+        raise RetrievalValidationError(
+            "no complete matching token fits window_codepoints; increase the window "
+            "or use span_selection='earliest_token'."
+        )
+
     active: dict[str, deque[int]] = {}
     right = 0
     best: PassageSelection | None = None
     best_key: tuple[float, float, int, int, int] | None = None
 
-    for position, start_index in enumerate(matched):
+    for start_index in matched:
         start_cp = tokens[start_index].start_cp
         # Both pointers only move forward, so this sweep is linear in ``matched``.
         while right < len(matched):
             covered_index = matched[right]
             covered = tokens[covered_index]
-            if right != position:
-                if covered.end_cp - start_cp > window:
-                    break
-                if covered_index - start_index + 1 > PASSAGE_MAX_TOKENS:
-                    break
+            if covered.end_cp - start_cp > window:
+                break
+            if covered_index - start_index + 1 > PASSAGE_MAX_TOKENS:
+                break
             queue = active.get(covered.folded)
             if queue is None:
                 queue = deque()
