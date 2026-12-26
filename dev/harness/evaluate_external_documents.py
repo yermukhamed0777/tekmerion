@@ -29,7 +29,7 @@ import sys
 import time
 import urllib.parse
 import urllib.request
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 EXIT_OK = 0
@@ -326,7 +326,7 @@ def load_source(spec: dict, sources_dir: Path, allow_download: bool = True) -> d
             "language": spec["language"],
             "url": spec["url"],
             "license": spec["license"],
-            "retrieved_at": datetime.fromtimestamp(cache.stat().st_mtime, tz=UTC).strftime(
+            "retrieved_at": datetime.fromtimestamp(cache.stat().st_mtime, tz=timezone.utc).strftime(
                 "%Y-%m-%dT%H:%M:%SZ"
             ),
             "raw_bytes": raw,
@@ -349,7 +349,7 @@ def load_source(spec: dict, sources_dir: Path, allow_download: bool = True) -> d
         "language": spec["language"],
         "url": spec["url"],
         "license": spec["license"],
-        "retrieved_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "retrieved_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "raw_bytes": raw,
         "text": text,
     }
@@ -1142,7 +1142,7 @@ def main() -> int:
     (out / "discrepancies.json").write_text(
         json.dumps(
             {
-                "generated_at": datetime.now(UTC).isoformat(),
+                "generated_at": datetime.now(timezone.utc).isoformat(),
                 "summary": {
                     "distinct_documents": summary["distinct_documents"],
                     "documents_with_cases": summary["documents_with_cases"],
@@ -1163,7 +1163,7 @@ def main() -> int:
         json.dumps(
             {
                 "schema_version": SCHEMA_VERSION,
-                "generated_at": datetime.now(UTC).isoformat(),
+                "generated_at": datetime.now(timezone.utc).isoformat(),
                 "hash_algorithm": "sha256",
                 "hash_convention": (
                     "SHA-256 over UTF-8 bytes of the original text; "
@@ -1239,7 +1239,7 @@ def main() -> int:
         p = out / name
         if p.exists():
             lines.append(f"{sha256_bytes(p.read_bytes())}  {name}")
-    lines.append(f"# generated {datetime.now(UTC).isoformat()}")
+    lines.append(f"# generated {datetime.now(timezone.utc).isoformat()}")
     (out / "CHECKSUMS.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     print(json.dumps(summary["by_category"], ensure_ascii=False, indent=2))
@@ -1298,7 +1298,7 @@ def build_report(
     lines = []
     lines.append("# External-citation evaluation — final report")
     lines.append("")
-    lines.append(f"Generated: {datetime.now(UTC).isoformat()}")
+    lines.append(f"Generated: {datetime.now(timezone.utc).isoformat()}")
     lines.append("")
     lines.append("## Scope and method")
     lines.append("")
