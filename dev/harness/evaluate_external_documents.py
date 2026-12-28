@@ -186,6 +186,37 @@ DEFAULT_SOURCES = [
     },
 ]
 
+
+LOCAL_FIXTURE_SOURCES = [
+    {
+        "id": "fixture-en-deterministic",
+        "title": "Tekmerion Deterministic English Fixture",
+        "language": "en",
+        "path": "fixtures/fixture_en.txt",
+        "url": "local://dev/harness/fixtures/fixture_en.txt",
+        "sha256": "d01eb6d342ac4717c9cf97926c9db358f9210406c5a3c76fb37280a7fcb13bda",
+        "license": "CC0 1.0 / Synthetic repository test fixture (no restrictions)",
+    },
+    {
+        "id": "fixture-ru-cyrillic",
+        "title": "Tekmerion Deterministic Russian Fixture",
+        "language": "ru",
+        "path": "fixtures/fixture_ru.txt",
+        "url": "local://dev/harness/fixtures/fixture_ru.txt",
+        "sha256": "8ffb89f0a94b5e5c32956898e492c6ed4b499cd3dcff475624f20f6203c7cabb",
+        "license": "CC0 1.0 / Synthetic repository test fixture (no restrictions)",
+    },
+    {
+        "id": "fixture-kk-cyrillic",
+        "title": "Tekmerion Deterministic Kazakh Fixture",
+        "language": "kk",
+        "path": "fixtures/fixture_kk.txt",
+        "url": "local://dev/harness/fixtures/fixture_kk.txt",
+        "sha256": "54252d20effb95bdd763de92046dd6493d3e2f3fadf779f82f19747f2ca5e293",
+        "license": "CC0 1.0 / Synthetic repository test fixture (no restrictions)",
+    },
+]
+
 # Offset units the CLI accepts, and the conversions used for expectations.
 UNITS = ("codepoint", "utf8-byte", "utf16-unit")
 
@@ -305,23 +336,51 @@ def strip_html(fragment: str) -> str:
     return html_mod.unescape(fragment)
 
 
-def fetch_wiki(site: str, title: str) -> tuple[str, bytes]:
-    params = {
+def build_wiki_api_url(
+    site: str,
+    title: str,
+    *,
+    oldid: int | None = None,
+    disable_limit_report: bool = False,
+) -> str:
+    params: dict[str, str] = {
         "action": "parse",
-        "page": title,
         "prop": "text",
         "format": "json",
         "formatversion": "2",
-        "redirects": "1",
     }
-    url = f"https://{site}/w/api.php?" + urllib.parse.urlencode(params)
+    if oldid is not None:
+        params["oldid"] = str(oldid)
+    else:
+        params["page"] = title
+        params["redirects"] = "1"
+    if disable_limit_report:
+        params["disablelimitreport"] = "1"
+    return f"https://{site}/w/api.php?" + urllib.parse.urlencode(params)
+
+
+def fetch_wiki(
+    site: str,
+    title: str,
+    *,
+    oldid: int | None = None,
+    disable_limit_report: bool = False,
+) -> tuple[str, bytes]:
+    url = build_wiki_api_url(site, title, oldid=oldid, disable_limit_report=disable_limit_report)
     req = urllib.request.Request(url, headers={"User-Agent": "tekmerion-evaluation/1.0 (research)"})
     raw = urllib.request.urlopen(req, timeout=60).read()
-    payload = json.loads(raw)
+    try:
+        payload = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise RuntimeError(f"unsupported non-JSON wiki response: {exc}") from exc
+    if not isinstance(payload, dict):
+        raise RuntimeError("unsupported wiki response: expected JSON object")
     if "error" in payload:
         raise RuntimeError(f"wiki api error: {payload['error']}")
-    html = payload["parse"]["text"]
-    return strip_html(html), raw
+    parse_obj = payload.get("parse")
+    if not isinstance(parse_obj, dict) or not isinstance(parse_obj.get("text"), str):
+        raise RuntimeError("unsupported wiki response: missing parse.text string")
+    return strip_html(parse_obj["text"]), raw
 
 
 def fetch_url(url: str) -> bytes:
@@ -373,7 +432,12 @@ def load_source(spec: dict, sources_dir: Path, allow_download: bool = True) -> d
         raise FileNotFoundError(str(cache))
 
     if "wiki" in spec:
-        text, raw = fetch_wiki(spec["wiki"]["site"], spec["wiki"]["title"])
+        text, raw = fetch_wiki(
+            spec["wiki"]["site"],
+            spec["wiki"]["title"],
+            oldid=spec["wiki"].get("oldid"),
+            disable_limit_report=bool(spec["wiki"].get("disable_limit_report", False)),
+        )
     else:
         raw = fetch_url(spec["url"])
         text = raw.decode("utf-8")
@@ -929,6 +993,75 @@ def exit_status(summary: dict) -> int:
     return 0 if not any(summary.get(key) for key in FAILURE_KEYS) else 1
 
 
+def load_source_specs(mode: str = "default", sources_file: Path | None = None) -> list[dict]:
+    """Resolve source specs from a custom JSON file, local fixtures, or DEFAULT_SOURCES."""
+    if sources_file is not None:
+        raw = json.loads(sources_file.read_text(encoding="utf-8"))
+        if not isinstance(raw, list) or not all(isinstance(item, dict) for item in raw):
+            raise ValueError("sources-file must contain a JSON array of source objects")
+        return raw
+    if mode == "fixtures":
+        return list(LOCAL_FIXTURE_SOURCES)
+    if mode == "default":
+        return list(DEFAULT_SOURCES)
+    raise ValueError(f"unsupported sources-mode: {mode}")
+
+
+def check_live_drift(specs: list[dict]) -> dict:
+    """Probe live sources without mutating pins or accepting drifted bytes."""
+    entries = []
+    matched = drifted = errors = 0
+    for spec in specs:
+        expected = spec.get("sha256")
+        try:
+            if spec.get("path"):
+                fp = source_cache_path(spec, Path("."))
+                raw = fp.read_bytes()
+            elif "wiki" in spec:
+                _, raw = fetch_wiki(
+                    spec["wiki"]["site"],
+                    spec["wiki"]["title"],
+                    oldid=spec["wiki"].get("oldid"),
+                    disable_limit_report=bool(spec["wiki"].get("disable_limit_report", False)),
+                )
+            else:
+                raw = fetch_url(spec["url"])
+            actual = sha256_bytes(raw)
+            status = "match" if (expected and actual == expected) else "drifted"
+            if status == "match":
+                matched += 1
+            else:
+                drifted += 1
+            entries.append(
+                {
+                    "id": spec["id"],
+                    "status": status,
+                    "expected_sha256": expected,
+                    "actual_sha256": actual,
+                    "bytes": len(raw),
+                    "has_newpp_limit_report": b"NewPP limit report" in raw,
+                }
+            )
+        except Exception as exc:  # noqa: BLE001  # drift probe records errors per source
+            errors += 1
+            entries.append(
+                {
+                    "id": spec["id"],
+                    "status": "error",
+                    "expected_sha256": expected,
+                    "error": f"{type(exc).__name__}: {exc}",
+                }
+            )
+    return {
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "total": len(specs),
+        "matched": matched,
+        "drifted": drifted,
+        "errors": errors,
+        "sources": entries,
+    }
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--out", required=True, help="output directory (must not exist)")
@@ -946,13 +1079,43 @@ def main() -> int:
         action="store_true",
         help="run with the sources that loaded instead of failing on any unavailable source",
     )
+    ap.add_argument(
+        "--sources-mode",
+        choices=("default", "fixtures"),
+        default="default",
+        help="source set: default (17 pinned external sources) or fixtures (local verified corpus)",
+    )
+    ap.add_argument(
+        "--sources-file",
+        default=None,
+        help="optional path to a custom JSON array of source specs",
+    )
+    ap.add_argument(
+        "--check-live-drift",
+        action="store_true",
+        help="probe selected sources for upstream SHA-256 drift without accepting drifted bytes",
+    )
     args = ap.parse_args()
+    specs = load_source_specs(
+        mode=args.sources_mode,
+        sources_file=Path(args.sources_file) if args.sources_file else None,
+    )
 
     out = Path(args.out)
     if out.exists() and any(out.iterdir()):
         print(f"refusing to write into non-empty directory: {out}", file=sys.stderr)
         return 2
     out.mkdir(parents=True, exist_ok=True)
+    if args.check_live_drift:
+        report = check_live_drift(specs)
+        (out / "live_drift_report.json").write_text(
+            json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        print(
+            f"live drift check: {report['matched']}/{report['total']} matched, "
+            f"{report['drifted']} drifted, {report['errors']} errors"
+        )
+        return 0 if (report["drifted"] == 0 and report["errors"] == 0) else 1
     sources_dir = Path(args.sources_dir)
     if not sources_dir.is_absolute():
         sources_dir = Path.cwd() / sources_dir
@@ -960,9 +1123,7 @@ def main() -> int:
 
     if args.skip_download:
         missing = [
-            spec["id"]
-            for spec in DEFAULT_SOURCES
-            if not source_cache_path(spec, sources_dir).exists()
+            spec["id"] for spec in specs if not source_cache_path(spec, sources_dir).exists()
         ]
         if missing:
             print("--skip-download: not cached:", file=sys.stderr)
@@ -978,7 +1139,7 @@ def main() -> int:
     docs: dict[str, dict] = {}
     manifest_entries = []
     failures: list[str] = []
-    for spec in DEFAULT_SOURCES:
+    for spec in specs:
         try:
             source = load_source(spec, sources_dir, allow_download=not args.skip_download)
         except Exception as exc:  # noqa: BLE001  # per-source failure recorded below

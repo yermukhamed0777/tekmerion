@@ -65,6 +65,8 @@ jobs:
           SOURCES="$RUNNER_TEMP/external-docs-sources"
           /tmp/tekmerion-wheel-venv/bin/python "$GITHUB_WORKSPACE/dev/harness/evaluate_external_documents.py" \
             --python /tmp/tekmerion-wheel-venv/bin/python \
+            --sources-mode fixtures \
+            --skip-download \
             --out "$OUT" \
             --sources-dir "$SOURCES" \
             --per-doc 12 \
