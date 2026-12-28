@@ -36,7 +36,7 @@ jobs:
         run: python -m pytest
 
   build:
-    name: Build, install wheel, and evaluate external documents
+    name: Build, install wheel, and run deterministic fixture evaluation
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -58,7 +58,7 @@ jobs:
           /tmp/tekmerion-wheel-venv/bin/tekmerion verify "$GITHUB_WORKSPACE/examples/fixtures/water_document.json" "$GITHUB_WORKSPACE/examples/fixtures/water_citation.json"
       # Dev harness only: it downloads public-domain sources into $RUNNER_TEMP.
       # The shipped package/CLI never fetches source URLs.
-      - name: External document evaluation
+      - name: Deterministic fixture evaluation (installed wheel)
         timeout-minutes: 25
         run: |
           OUT="$RUNNER_TEMP/external-docs"
@@ -71,11 +71,11 @@ jobs:
             --sources-dir "$SOURCES" \
             --per-doc 12 \
             --runs 2
-      - name: Upload external document evaluation report
+      - name: Upload deterministic fixture evaluation report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: external-document-evaluation
+          name: deterministic-fixture-evaluation
           path: ${{ runner.temp }}/external-docs
           if-no-files-found: warn
           retention-days: 7
