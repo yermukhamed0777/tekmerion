@@ -315,3 +315,25 @@ def test_build_report_lists_documents_without_cases() -> None:
     assert "### documents_without_cases (1)" in report
     assert "`empty-doc`: document loaded but produced no cases" in report
     assert "up to 36 cases per document" in report
+
+
+def test_every_default_source_carries_a_sha256_pin() -> None:
+    import re
+
+    assert len(harness.DEFAULT_SOURCES) == 17
+    for spec in harness.DEFAULT_SOURCES:
+        pin = spec.get("sha256")
+        assert isinstance(pin, str), spec["id"]
+        assert re.fullmatch(r"[0-9a-f]{64}", pin), spec["id"]
+
+
+def test_source_bytes_must_match_the_pin() -> None:
+    spec = dict(harness.DEFAULT_SOURCES[0])
+    with pytest.raises(ValueError, match="does not match its pinned SHA-256"):
+        harness._verify_source_bytes(spec, b"drifted upstream content")
+
+
+def test_pinned_source_bytes_are_accepted(tmp_path: Path) -> None:
+    raw = b"pinned payload"
+    spec = {"id": "probe", "sha256": harness.sha256_bytes(raw)}
+    harness._verify_source_bytes(spec, raw)

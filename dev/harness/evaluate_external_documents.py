@@ -49,6 +49,7 @@ DEFAULT_SOURCES = [
         "title": "War and Peace (Project Gutenberg #2600)",
         "language": "en",
         "url": "https://www.gutenberg.org/cache/epub/2600/pg2600.txt",
+        "sha256": "2d5bb2ad5f422765e714617e21fa31bbaf8958aa79682c86fca6660fcc5d1b2b",
         "license": "Public domain (Project Gutenberg; no restrictions)",
     },
     {
@@ -56,6 +57,7 @@ DEFAULT_SOURCES = [
         "title": "Pride and Prejudice (Project Gutenberg #1342)",
         "language": "en",
         "url": "https://www.gutenberg.org/cache/epub/1342/pg1342.txt",
+        "sha256": "3f6bb9d6f78e0293b56acd4714dd68cb7d6d1d293402031ce9d5a216bcaf9d75",
         "license": "Public domain (Project Gutenberg; no restrictions)",
     },
     {
@@ -63,6 +65,7 @@ DEFAULT_SOURCES = [
         "title": "Crime and Punishment (Project Gutenberg #2554)",
         "language": "en",
         "url": "https://www.gutenberg.org/cache/epub/2554/pg2554.txt",
+        "sha256": "4a84a709a6e355f5fa555c7276c8a90125eb9d06f63bc8663410c3d1297eb688",
         "license": "Public domain (Project Gutenberg; no restrictions)",
     },
     {
@@ -70,6 +73,7 @@ DEFAULT_SOURCES = [
         "title": "A Tale of Two Cities (Project Gutenberg #98)",
         "language": "en",
         "url": "https://www.gutenberg.org/cache/epub/98/pg98.txt",
+        "sha256": "d54c2b80d40a40b982cd88852c6180bb944d95acdb028af3d0e01a1750681784",
         "license": "Public domain (Project Gutenberg; no restrictions)",
     },
     {
@@ -77,6 +81,7 @@ DEFAULT_SOURCES = [
         "title": "Frankenstein; or, The Modern Prometheus (Project Gutenberg #84)",
         "language": "en",
         "url": "https://www.gutenberg.org/cache/epub/84/pg84.txt",
+        "sha256": "2b97b7f8aad508649481d8dd4f6b54f9b965ddb3ba634e9151c815f537b49e42",
         "license": "Public domain (Project Gutenberg; no restrictions)",
     },
     {
@@ -84,6 +89,7 @@ DEFAULT_SOURCES = [
         "title": "Alice's Adventures in Wonderland (Project Gutenberg #11)",
         "language": "en",
         "url": "https://www.gutenberg.org/cache/epub/11/pg11.txt",
+        "sha256": "01b38ea4c710a84bc18d0bd41271a5a1a92b94e97b2812f4dece97d4a694725e",
         "license": "Public domain (Project Gutenberg; no restrictions)",
     },
     {
@@ -91,6 +97,7 @@ DEFAULT_SOURCES = [
         "title": "Through the Looking-Glass (Project Gutenberg #12)",
         "language": "en",
         "url": "https://www.gutenberg.org/cache/epub/12/pg12.txt",
+        "sha256": "e40a38f5da841f9fb6acc557355c447b7c2ccb56a208caf5fcf2b05081f14d42",
         "license": "Public domain (Project Gutenberg; no restrictions)",
     },
     {
@@ -98,6 +105,7 @@ DEFAULT_SOURCES = [
         "title": "Heart of Darkness (Project Gutenberg #219)",
         "language": "en",
         "url": "https://www.gutenberg.org/cache/epub/219/pg219.txt",
+        "sha256": "1bcdf0a1ac611dd6b70a20d100a07085754da4e90a949d6031717b86cd6d020a",
         "license": "Public domain (Project Gutenberg; no restrictions)",
     },
     {
@@ -105,6 +113,7 @@ DEFAULT_SOURCES = [
         "title": "The Adventures of Sherlock Holmes (Project Gutenberg #1661)",
         "language": "en",
         "url": "https://www.gutenberg.org/cache/epub/1661/pg1661.txt",
+        "sha256": "922e2a12ccb43a4c9544c260b2166c6ad2097aeb5957faeee113f173bb857cd0",
         "license": "Public domain (Project Gutenberg; no restrictions)",
     },
     {
@@ -112,6 +121,7 @@ DEFAULT_SOURCES = [
         "title": "The Island of Doctor Moreau (Project Gutenberg #159)",
         "language": "en",
         "url": "https://www.gutenberg.org/cache/epub/159/pg159.txt",
+        "sha256": "6085aef7b293dc0935974736f71e84c86952d5cb4cbad977fde942ffeba98a31",
         "license": "Public domain (Project Gutenberg; no restrictions)",
     },
     {
@@ -119,6 +129,7 @@ DEFAULT_SOURCES = [
         "title": "Oliver Twist (Project Gutenberg #730)",
         "language": "en",
         "url": "https://www.gutenberg.org/cache/epub/730/pg730.txt",
+        "sha256": "6c37f41a8a253e95eba0f990f61cf60ac2e6d625c306c13027672d67885a6b6a",
         "license": "Public domain (Project Gutenberg; no restrictions)",
     },
     {
@@ -126,6 +137,7 @@ DEFAULT_SOURCES = [
         "title": "Jane Eyre (Project Gutenberg #1260)",
         "language": "en",
         "url": "https://www.gutenberg.org/cache/epub/1260/pg1260.txt",
+        "sha256": "13414dee2951c3ee731d76d2ffd822016b2479c892162760c5d0eb2aa5fa7631",
         "license": "Public domain (Project Gutenberg; no restrictions)",
     },
     {
@@ -133,6 +145,7 @@ DEFAULT_SOURCES = [
         "title": "A Modest Proposal (Project Gutenberg #1080)",
         "language": "en",
         "url": "https://www.gutenberg.org/cache/epub/1080/pg1080.txt",
+        "sha256": "331340f2ada84a7f79d756a344f6ce7d78026cd1d2359d33f79ca4a13d9f1519",
         "license": "Public domain (Project Gutenberg; no restrictions)",
     },
     {
@@ -141,6 +154,7 @@ DEFAULT_SOURCES = [
         "language": "ru",
         "wiki": {"site": "ru.wikisource.org", "title": "Война и мир (Толстой)"},
         "url": "https://ru.wikisource.org/wiki/Война_и_мир_(Толстой)",
+        "sha256": "7f0d27eb3a43a956320468b7b10b65e710f7244e7d079b5dae0e8659cb30cf6b",
         "license": "Public domain (author died 1910; more than 70 years ago)",
     },
     {
@@ -149,6 +163,7 @@ DEFAULT_SOURCES = [
         "language": "ru",
         "wiki": {"site": "ru.wikisource.org", "title": "Анна Каренина"},
         "url": "https://ru.wikisource.org/wiki/Анна_Каренина",
+        "sha256": "fdf6280252db79f357c1d83f26c2b470809033189f550da30beb63f10d521aa0",
         "license": "Public domain (author died 1910; more than 70 years ago)",
     },
     {
@@ -157,6 +172,7 @@ DEFAULT_SOURCES = [
         "language": "kk",
         "wiki": {"site": "kk.wikipedia.org", "title": "Абай Құнанбаев"},
         "url": "https://kk.wikipedia.org/wiki/Абай_Құнанбаев",
+        "sha256": "73db4c942f2005c58dadb5edfc057ae242aa0ec38c50255e5a6b938c4a890412",
         "license": "CC BY-SA 4.0 (kk.wikipedia.org; attribution required)",
     },
     {
@@ -165,6 +181,7 @@ DEFAULT_SOURCES = [
         "language": "kk",
         "wiki": {"site": "kk.wikipedia.org", "title": "Қазақстан"},
         "url": "https://kk.wikipedia.org/wiki/Қазақстан",
+        "sha256": "8c61e673f1ef1d1d0f217b1e28df3946471b9b3beb84fa224a9a122a9b24a387",
         "license": "CC BY-SA 4.0 (kk.wikipedia.org; attribution required)",
     },
 ]
@@ -208,6 +225,24 @@ def cli_version(python: str) -> tuple[str, str]:
 
 def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+
+def _verify_source_bytes(spec: dict, raw: bytes) -> None:
+    """Fail loudly when a cached or downloaded source drifts from its pin.
+
+    The sha256 field records the exact bytes this harness was validated against. A
+    mismatch means upstream changed (or the cache is corrupt); regenerating the
+    pin is a reviewed change, never automatic.
+    """
+    expected = spec.get("sha256")
+    if not expected:
+        return
+    actual = sha256_bytes(raw)
+    if actual != expected:
+        raise ValueError(
+            f"source {spec['id']} does not match its pinned SHA-256 "
+            f"(expected {expected}, got {actual})"
+        )
 
 
 def sha256_text(text: str) -> str:
@@ -316,6 +351,7 @@ def load_source(spec: dict, sources_dir: Path, allow_download: bool = True) -> d
         raise FileNotFoundError(str(cache))
     if cache.exists():
         raw = cache.read_bytes()
+        _verify_source_bytes(spec, raw)
         if "wiki" in spec:
             text = strip_html(json.loads(raw)["parse"]["text"])
         else:
@@ -341,6 +377,7 @@ def load_source(spec: dict, sources_dir: Path, allow_download: bool = True) -> d
     else:
         raw = fetch_url(spec["url"])
         text = raw.decode("utf-8")
+    _verify_source_bytes(spec, raw)
     cache.parent.mkdir(parents=True, exist_ok=True)
     cache.write_bytes(raw)
     return {
