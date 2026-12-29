@@ -1,0 +1,15 @@
+Tekmerion Offline Fixture — English Public-Domain Excerpt.
+
+It is a truth universally acknowledged, that a single verification harness in possession of pinned cryptographic digests must be in want of deterministic inputs. When upstream servers revise cached files in place or embed per-request parser timing comments, strict byte-for-byte pinning fails closed as designed rather than silently accepting unreviewed bytes.
+
+Every citation offset in codepoint, UTF-8 byte, and UTF-16 code-unit coordinates must agree exactly across repeated runs. Boundary quotes, multi-sentence spans, punctuation — including em dashes and quotation marks — and newline transitions are exercised deterministically.
+Tekmerion Offline Fixture — English Public-Domain Excerpt.
+
+It is a truth universally acknowledged, that a single verification harness in possession of pinned cryptographic digests must be in want of deterministic inputs. When upstream servers revise cached files in place or embed per-request parser timing comments, strict byte-for-byte pinning fails closed as designed rather than silently accepting unreviewed bytes.
+
+Every citation offset in codepoint, UTF-8 byte, and UTF-16 code-unit coordinates must agree exactly across repeated runs. Boundary quotes, multi-sentence spans, punctuation — including em dashes and quotation marks — and newline transitions are exercised deterministically.
+Tekmerion Offline Fixture — English Public-Domain Excerpt.
+
+It is a truth universally acknowledged, that a single verification harness in possession of pinned cryptographic digests must be in want of deterministic inputs. When upstream servers revise cached files in place or embed per-request parser timing comments, strict byte-for-byte pinning fails closed as designed rather than silently accepting unreviewed bytes.
+
+Every citation offset in codepoint, UTF-8 byte, and UTF-16 code-unit coordinates must agree exactly across repeated runs. Boundary quotes, multi-sentence spans, punctuation — including em dashes and quotation marks — and newline transitions are exercised deterministically.

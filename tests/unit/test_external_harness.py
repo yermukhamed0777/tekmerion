@@ -8,6 +8,7 @@ status are covered by the normal test suite.
 from __future__ import annotations
 
 import importlib.util
+import json
 from pathlib import Path
 from types import ModuleType
 
@@ -315,3 +316,130 @@ def test_build_report_lists_documents_without_cases() -> None:
     assert "### documents_without_cases (1)" in report
     assert "`empty-doc`: document loaded but produced no cases" in report
     assert "up to 36 cases per document" in report
+
+
+def test_every_default_source_carries_a_sha256_pin() -> None:
+    import re
+
+    assert len(harness.DEFAULT_SOURCES) == 17
+    for spec in harness.DEFAULT_SOURCES:
+        pin = spec.get("sha256")
+        assert isinstance(pin, str), spec["id"]
+        assert re.fullmatch(r"[0-9a-f]{64}", pin), spec["id"]
+
+
+def test_source_bytes_must_match_the_pin() -> None:
+    spec = dict(harness.DEFAULT_SOURCES[0])
+    with pytest.raises(ValueError, match="does not match its pinned SHA-256"):
+        harness._verify_source_bytes(spec, b"drifted upstream content")
+
+
+def test_pinned_source_bytes_are_accepted(tmp_path: Path) -> None:
+    raw = b"pinned payload"
+    spec = {"id": "probe", "sha256": harness.sha256_bytes(raw)}
+    harness._verify_source_bytes(spec, raw)
+
+
+def test_local_fixture_sources_exist_and_match_sha256_pins() -> None:
+    assert len(harness.LOCAL_FIXTURE_SOURCES) == 3
+    langs = {spec["language"] for spec in harness.LOCAL_FIXTURE_SOURCES}
+    assert langs == {"en", "ru", "kk"}
+    for spec in harness.LOCAL_FIXTURE_SOURCES:
+        loaded = harness.load_source(spec, Path("."), allow_download=False)
+        assert loaded["text"]
+        assert harness.sha256_bytes(loaded["raw_bytes"]) == spec["sha256"]
+
+
+def test_offline_replay_fails_closed_on_missing_or_tampered_file(tmp_path: Path) -> None:
+    missing = {"id": "missing-doc", "url": "https://example.invalid/m.txt", "sha256": "0" * 64}
+    with pytest.raises(FileNotFoundError):
+        harness.load_source(missing, tmp_path, allow_download=False)
+
+    good = b"verified offline content"
+    cached = tmp_path / "tampered-doc.txt"
+    cached.write_bytes(good + b"!")
+    spec = {
+        "id": "tampered-doc",
+        "url": "https://example.invalid/t.txt",
+        "sha256": harness.sha256_bytes(good),
+    }
+    with pytest.raises(ValueError, match="does not match its pinned SHA-256"):
+        harness.load_source(spec, tmp_path, allow_download=False)
+
+
+def test_build_wiki_api_url_supports_oldid_and_disable_limit_report() -> None:
+    url = harness.build_wiki_api_url(
+        "ru.wikisource.org", "Example", oldid=12345, disable_limit_report=True
+    )
+    assert "oldid=12345" in url
+    assert "disablelimitreport=1" in url
+    assert "page=" not in url
+
+
+def test_fetch_wiki_rejects_unsupported_responses(monkeypatch: pytest.MonkeyPatch) -> None:
+    class _Resp:
+        def __init__(self, body: bytes) -> None:
+            self._body = body
+
+        def read(self) -> bytes:
+            return self._body
+
+    monkeypatch.setattr(
+        harness.urllib.request, "urlopen", lambda req, timeout=60: _Resp(b"not-json")
+    )
+    with pytest.raises(RuntimeError, match="non-JSON"):
+        harness.fetch_wiki("example.org", "Title")
+
+    monkeypatch.setattr(
+        harness.urllib.request,
+        "urlopen",
+        lambda req, timeout=60: _Resp(b'{"error":{"code":"missingtitle"}}'),
+    )
+    with pytest.raises(RuntimeError, match="wiki api error"):
+        harness.fetch_wiki("example.org", "Title")
+
+    monkeypatch.setattr(
+        harness.urllib.request,
+        "urlopen",
+        lambda req, timeout=60: _Resp(b'{"parse":{"title":"NoText"}}'),
+    )
+    with pytest.raises(RuntimeError, match="missing parse.text"):
+        harness.fetch_wiki("example.org", "Title")
+
+
+def test_custom_sources_file_loading_and_drift_reporting(tmp_path: Path) -> None:
+    doc = tmp_path / "custom.txt"
+    raw = b"Custom local document for Tekmerion verification harness testing."
+    doc.write_bytes(raw)
+    manifest = tmp_path / "sources.json"
+    manifest.write_text(
+        json.dumps(
+            [
+                {
+                    "id": "custom-1",
+                    "title": "Custom 1",
+                    "language": "en",
+                    "path": str(doc),
+                    "url": "local://custom.txt",
+                    "sha256": harness.sha256_bytes(raw),
+                    "license": "CC0",
+                },
+                {
+                    "id": "custom-drifted",
+                    "title": "Custom Drifted",
+                    "language": "en",
+                    "path": str(doc),
+                    "url": "local://custom.txt",
+                    "sha256": "f" * 64,
+                    "license": "CC0",
+                },
+            ]
+        ),
+        encoding="utf-8",
+    )
+    specs = harness.load_source_specs(sources_file=manifest)
+    assert len(specs) == 2
+    report = harness.check_live_drift(specs)
+    assert report["matched"] == 1
+    assert report["drifted"] == 1
+    assert report["errors"] == 0
